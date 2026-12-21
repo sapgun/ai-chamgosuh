@@ -297,7 +297,7 @@ section.block > .sub { color: var(--ink-2); margin: 0 0 24px; font-size: 15px; m
   from { opacity: 0; transform: scale(0.6) translateY(3px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
-.reversal-bar { position: relative; height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+.reversal-bar { display: block; position: relative; height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; margin-top: 6px; }
 .reversal-fill { position: absolute; inset: 0; background: var(--panel-ink); border-radius: 4px; transform-origin: left center; transition: transform 600ms var(--ease-emph); }
 .reversal-cut { position: absolute; top: 0; bottom: 0; left: 0; width: 100%; background: repeating-linear-gradient(45deg, var(--cut-a) 0 5px, var(--cut-b) 5px 10px); transform-origin: left center; transition: transform 600ms var(--ease-emph); }
 .reversal-val { font-weight: 800; text-align: right; flex: none; min-width: 58px; font-variant-numeric: tabular-nums; }
