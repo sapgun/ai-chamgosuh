@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
 import type { ReversalCategory } from "@/lib/data";
 import { fmt } from "@/lib/data";
 
@@ -44,6 +45,86 @@ export default function Reversal({ data, week }: { data: ReversalCategory[]; wee
       afterPos: pos.get(e.id) ?? e.beforePos,
     }));
   }, [cat, source]);
+
+  // 2.5D 추월 레이어링: 지면(다크 패널)은 평면, 순위 행만 물리적이다.
+  // 올라가는 행은 scale 1.03 + 그림자를 넓혀 붕 떠서 넘어가고,
+  // 밀려나는 행은 scale 0.985 + 명도를 낮춰 뒤로 물러난다.
+  // 안착은 back.out 스프링 반동. 모션 축소 설정에서는 즉시 전환한다.
+  const rowRefs = useRef(new Map<string, HTMLDivElement>());
+  const prevRef = useRef<{ key: string; pos: Map<string, number> } | null>(null);
+
+  useLayoutEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const prev = prevRef.current;
+    rows.forEach((r) => {
+      const el = rowRefs.current.get(r.id);
+      if (!el) return;
+      const y = (r.afterPos - 1) * ROW_H;
+      const prevPos = prev && prev.key === key ? prev.pos.get(r.id) : undefined;
+      gsap.killTweensOf(el);
+      if (reduced || prevPos === undefined || prevPos === r.afterPos) {
+        gsap.set(el, {
+          y,
+          scale: 1,
+          opacity: 1,
+          zIndex: r.afterPos,
+          boxShadow: "0 0 0 rgba(0,0,0,0)",
+          backgroundColor: "transparent",
+          filter: "brightness(1)",
+        });
+        return;
+      }
+      const rising = r.afterPos < prevPos;
+      const tl = gsap.timeline();
+      tl.set(el, { zIndex: rising ? 30 : 10 }).fromTo(
+        el,
+        {
+          y: (prevPos - 1) * ROW_H,
+          scale: 1,
+          opacity: 1,
+          filter: "brightness(1)",
+          backgroundColor: "transparent",
+          boxShadow: "0 0 0 rgba(0,0,0,0)",
+        },
+        { y, duration: 0.62, ease: "back.out(1.15)" },
+        0
+      );
+      if (rising) {
+        tl.to(
+          el,
+          {
+            scale: 1.03,
+            backgroundColor: "#282218",
+            boxShadow: "0 16px 32px rgba(0,0,0,0.55)",
+            duration: 0.28,
+            ease: "power2.out",
+          },
+          0
+        ).to(
+          el,
+          {
+            scale: 1,
+            backgroundColor: "transparent",
+            boxShadow: "0 0 0 rgba(0,0,0,0)",
+            duration: 0.34,
+            ease: "back.out(2)",
+          },
+          0.28
+        );
+      } else {
+        tl.to(
+          el,
+          { scale: 0.985, opacity: 0.72, filter: "brightness(0.8)", duration: 0.28, ease: "power2.out" },
+          0
+        ).to(
+          el,
+          { scale: 1, opacity: 1, filter: "brightness(1)", duration: 0.34, ease: "power2.out" },
+          0.28
+        );
+      }
+    });
+    prevRef.current = { key, pos: new Map(rows.map((r) => [r.id, r.afterPos])) };
+  }, [rows, key]);
 
   const maxSupport = Math.max(1, ...rows.map((r) => r.support));
   const faller = source
@@ -97,8 +178,12 @@ export default function Reversal({ data, week }: { data: ReversalCategory[]; wee
             return (
               <div
                 key={r.id}
+                ref={(el) => {
+                  if (el) rowRefs.current.set(r.id, el);
+                  else rowRefs.current.delete(r.id);
+                }}
                 className="reversal-row"
-                style={{ transform: `translateY(${(r.afterPos - 1) * ROW_H}px)`, height: ROW_H }}
+                style={{ height: ROW_H }}
               >
                 <span className={`rank num ${r.afterPos <= 3 ? "top" : ""}`}>{r.afterPos}</span>
                 <span className="reversal-main">

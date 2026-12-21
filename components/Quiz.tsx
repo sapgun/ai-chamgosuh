@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import gsap from "gsap";
 import type { QuizQuestion } from "@/lib/quiz";
 import { gradeOf } from "@/lib/quiz";
 
@@ -11,8 +12,45 @@ export default function Quiz({ questions, week }: { questions: QuizQuestion[]; w
   const [score, setScore] = useState(0);
   const [copied, setCopied] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const scoreCardRef = useRef<HTMLDivElement>(null);
   const done = step >= questions.length;
   const q = questions[step];
+
+  // 결과 카드: 실물 성적표처럼 뒤집혀 등장하고, 포인터를 따라 4도 이내로 기운다.
+  // 페이지 전체가 평면 신문이라 마지막 보상만 손에 잡히는 대비를 만든다.
+  useEffect(() => {
+    if (!done) return;
+    const el = scoreCardRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    gsap.fromTo(
+      el,
+      { rotationY: -88, autoAlpha: 0, transformPerspective: 900 },
+      { rotationY: 0, autoAlpha: 1, duration: 0.75, ease: "back.out(1.3)" }
+    );
+  }, [done]);
+
+  const tiltCard = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = scoreCardRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    gsap.to(el, {
+      rotationY: px * 8,
+      rotationX: py * -8,
+      transformPerspective: 900,
+      duration: 0.35,
+      ease: "power2.out",
+      overwrite: "auto",
+    });
+  };
+
+  const untiltCard = () => {
+    const el = scoreCardRef.current;
+    if (!el) return;
+    gsap.to(el, { rotationY: 0, rotationX: 0, duration: 0.6, ease: "elastic.out(1, 0.55)", overwrite: "auto" });
+  };
 
   const pick = (i: number) => {
     if (picked !== null) return;
@@ -77,14 +115,25 @@ export default function Quiz({ questions, week }: { questions: QuizQuestion[]; w
   if (done) {
     return (
       <div className="score-hero">
-        <div className="score num">
-          {score}
-          <span className="total">/{questions.length}</span>
+        <div
+          className="score-card"
+          ref={scoreCardRef}
+          onPointerMove={tiltCard}
+          onPointerLeave={untiltCard}
+        >
+          <div className="score-card-head">
+            <span>30초 출처 퀴즈 성적표</span>
+            <span className="num">{week} 주</span>
+          </div>
+          <div className="score num">
+            {score}
+            <span className="total">/{questions.length}</span>
+          </div>
+          <div className="grade">{gradeOf(score, questions.length)}</div>
+          <p className="score-note">
+            AI 추천의 배후에는 참고서가 있습니다. 우리 업종은 누가 떠받치는지 확인해보세요.
+          </p>
         </div>
-        <div className="grade">{gradeOf(score, questions.length)}</div>
-        <p className="score-note">
-          AI 추천의 배후에는 참고서가 있습니다. 우리 업종은 누가 떠받치는지 확인해보세요.
-        </p>
         <div className="share-row">
           <button className="btn" onClick={shareNative}>결과 공유하기</button>
           <button className="btn ghost" onClick={copyLink}>{copied ? "복사됐어요" : "링크 복사"}</button>
