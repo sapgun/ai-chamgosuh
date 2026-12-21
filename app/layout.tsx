@@ -61,7 +61,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             ·{" "}
             <a href="https://www.genrank.com/data/api" target="_blank" rel="noreferrer">
               API 문서
-            </a>
+            </a>{" "}
+            · <Link href="/paper">방법론 페이퍼</Link>
           </p>
           <p className="footer-note">
             AI 추천 순위는 품질·판매 순위가 아닙니다. 이 서비스는 AI 답변에 인용된 출처를

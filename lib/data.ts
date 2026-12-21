@@ -1,5 +1,6 @@
 import { SNAPSHOTS } from "@/data/snapshots";
 import regionalData from "@/data/regional-2026-12-20.json";
+import type { IndexData, IndexDomain, IndexBrand } from "@/lib/index-search";
 
 const snapshot = SNAPSHOTS[0];
 const previousSnapshot = SNAPSHOTS[1] ?? null;
@@ -588,5 +589,132 @@ export function weeklyDiff(): WeeklyDiff {
     prevWeek: previousSnapshot.week_start,
     risers: [...rows].sort((a, b) => b.delta - a.delta).slice(0, 5),
     fallers: [...rows].sort((a, b) => a.delta - b.delta).slice(0, 5),
+  };
+}
+
+/* ---------- 참고서 색인 데이터 ---------- */
+
+
+/**
+ * 색인 조회용 압축 데이터. 스냅샷 전체를 클라이언트에 보내지 않고
+ * 도메인 241곳·브랜드 300개의 등재 정보만 추린다.
+ * - 도메인: 업종별 citations(이번 주) + 전체 지형(/sources 상위 50) + 연결 브랜드(graph links 최근 4주)
+ * - 브랜드: 공식 순위 + 지지량(graph links 합) + 떠받치는 출처 + matrix 언급
+ */
+export function indexData(): IndexData {
+  const cats = categories();
+  const overall = new Map<string, { responses: number; questions: number }>(
+    ((snapshot.sources as any).domains as any[]).map((d) => [
+      d.domain,
+      { responses: d.responses, questions: d.questions },
+    ])
+  );
+
+  const domainMap = new Map<string, IndexDomain>();
+  const ensureDomain = (domain: string, typeLabel: string): IndexDomain => {
+    let e = domainMap.get(domain);
+    if (!e) {
+      const o = overall.get(domain);
+      e = {
+        domain,
+        typeLabel,
+        catResponses: 0,
+        overallResponses: o?.responses ?? null,
+        overallQuestions: o?.questions ?? null,
+        hits: [],
+        linkedBrands: [],
+      };
+      domainMap.set(domain, e);
+    }
+    return e;
+  };
+
+  const brands: IndexBrand[] = [];
+  for (const cat of cats) {
+    const nameOf = new Map(cat.entities.map((e) => [e.id, e.name]));
+    for (const d of cat.domains) {
+      const e = ensureDomain(d.domain, d.typeLabel);
+      e.catResponses += d.responses;
+      e.hits.push({
+        catKey: cat.key,
+        catLabel: cat.label,
+        responses: d.responses,
+        questions: d.questions,
+        models: d.models,
+        byModel: d.byModel.filter((m) => m.responses > 0),
+      });
+    }
+    // 연결 브랜드: graph links를 도메인별로 모아 상위만 남긴다
+    const byDomain = new Map<string, Map<string, number>>();
+    const support = new Map<string, number>();
+    const perBrand = new Map<string, Map<string, number>>();
+    for (const l of cat.links) {
+      const name = nameOf.get(l.entity_id);
+      if (!name) continue;
+      support.set(l.entity_id, (support.get(l.entity_id) ?? 0) + l.answers);
+      if (!perBrand.has(l.entity_id)) perBrand.set(l.entity_id, new Map());
+      const pb = perBrand.get(l.entity_id)!;
+      pb.set(l.domain, (pb.get(l.domain) ?? 0) + l.answers);
+      if (!byDomain.has(l.domain)) byDomain.set(l.domain, new Map());
+      const bd = byDomain.get(l.domain)!;
+      bd.set(name, (bd.get(name) ?? 0) + l.answers);
+    }
+    for (const [domain, m] of byDomain) {
+      const e = domainMap.get(domain);
+      if (!e) continue;
+      for (const [name, answers] of [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4)) {
+        e.linkedBrands.push({ catLabel: cat.label, name, answers });
+      }
+    }
+    const matrixByName = new Map(cat.matrix.rows.map((r) => [r.name, r]));
+    for (const ent of cat.entities) {
+      const row = matrixByName.get(ent.name);
+      brands.push({
+        name: ent.name,
+        catKey: cat.key,
+        catLabel: cat.label,
+        rank: ent.rank,
+        support: support.get(ent.id) ?? 0,
+        topSources: [...(perBrand.get(ent.id)?.entries() ?? [])]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5)
+          .map(([domain, answers]) => ({ domain, answers })),
+        mentions: row
+          ? row.cells.map((c, i) => ({
+              ai: cat.matrix.surfaces[i] ?? `AI ${i + 1}`,
+              mentions: c.mentions,
+              trials: c.trials,
+            }))
+          : null,
+      });
+    }
+  }
+  // 전체 지형에만 있고 업종 패널에는 없는 도메인도 색인에 넣는다
+  for (const d of (snapshot.sources as any).domains as any[]) {
+    ensureDomain(d.domain, TYPE_NAMES[d.type] ?? d.type);
+  }
+  const domains = [...domainMap.values()]
+    .map((e) => ({
+      ...e,
+      hits: e.hits.sort((a, b) => b.responses - a.responses),
+      linkedBrands: e.linkedBrands.sort((a, b) => b.answers - a.answers).slice(0, 6),
+    }))
+    .sort((a, b) => b.catResponses - a.catResponses);
+
+  return {
+    week: WEEK,
+    domains,
+    brands,
+    categories: cats.map((cat) => ({
+      key: cat.key,
+      label: cat.label,
+      answersPerAi: Math.max(0, ...cat.domains.flatMap((d) => d.byModel.map((m) => m.answers))),
+      topDomains: cat.domains
+        .filter((d) => d.domain !== "genrank.com")
+        .slice(0, 5)
+        .map((d) => ({ domain: d.domain, responses: d.responses, models: d.models })),
+    })),
+    domainCount: domains.length,
+    brandCount: brands.length,
   };
 }

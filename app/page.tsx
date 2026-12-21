@@ -11,12 +11,15 @@ import {
   regional,
   reversalData,
   reversalState,
+  indexData,
   topDomains,
   weeklyDiff,
   TYPE_NAMES,
   TYPE_COLORS,
 } from "@/lib/data";
 import Reversal from "@/components/Reversal";
+import IndexSearch from "@/components/IndexSearch";
+import { indexHeadline } from "@/lib/index-search";
 import PrescriptionCard from "@/components/Prescription";
 import Motion from "@/components/Motion";
 import { RegionMap, TakeawayFig, Waffle } from "@/components/Figures";
@@ -25,9 +28,21 @@ import { RegionMap, TakeawayFig, Waffle } from "@/components/Figures";
 export async function generateMetadata({
   searchParams,
 }: {
-  searchParams: Promise<{ cat?: string; off?: string }>;
+  searchParams: Promise<{ cat?: string; off?: string; q?: string }>;
 }): Promise<Metadata> {
-  const { cat, off } = await searchParams;
+  const { cat, off, q } = await searchParams;
+  if (q) {
+    const headline = indexHeadline(indexData(), q);
+    const title = `${headline} — AI의 참고서 색인`;
+    const description = `우리 도메인이 AI의 참고서에 등재됐는지 찾아보세요. 측정 주 ${WEEK} · 출처: GenRank.com`;
+    const og = `/api/og?type=index&q=${encodeURIComponent(q)}`;
+    return {
+      title,
+      description,
+      openGraph: { title, description, type: "website", images: [{ url: og, width: 1200, height: 630 }] },
+      twitter: { card: "summary_large_image", title, description, images: [og] },
+    };
+  }
   if (!cat && !off) return {};
   const state = reversalState(cat, off);
   if (!state) return {};
@@ -45,9 +60,9 @@ export async function generateMetadata({
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ cat?: string; off?: string }>;
+  searchParams: Promise<{ cat?: string; off?: string; q?: string }>;
 }) {
-  const { cat: initialCat, off: initialOff } = await searchParams;
+  const { cat: initialCat, off: initialOff, q: initialQuery } = await searchParams;
   const intels = categoryIntels();
   const diet = dietRows();
   const domains = topDomains(10);
@@ -452,6 +467,8 @@ export default async function Home({
           </Link>
         </div>
       </section>
+
+      <IndexSearch data={indexData()} initialQuery={initialQuery} />
     </>
   );
 }

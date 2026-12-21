@@ -10,7 +10,9 @@ import {
   prescriptions,
   reversalState,
   topDomains,
+  indexData,
 } from "@/lib/data";
+import { searchIndex, indexHeadline } from "@/lib/index-search";
 
 export const runtime = "edge";
 
@@ -42,6 +44,9 @@ export async function GET(req: Request) {
   }
   if (type === "home") {
     return homeCard();
+  }
+  if (type === "index") {
+    return indexCard(searchParams.get("q") ?? "");
   }
   const score = Math.max(0, Math.min(10, Number(searchParams.get("score")) || 0));
   const total = Math.max(1, Math.min(10, Number(searchParams.get("total")) || 5));
@@ -394,6 +399,75 @@ async function homeCard() {
               </div>
             </div>
           ))}
+        </div>
+      </div>
+    ),
+    { width: 1200, height: 630, fonts: ogFonts(font) }
+  );
+}
+
+
+/** 색인 카드: 등재 여부와 핵심 기록을 한 장으로. */
+async function indexCard(q: string) {
+  const data = indexData();
+  const r = searchIndex(data, q);
+  const headline = indexHeadline(data, q);
+  const stamp =
+    r.kind === "domain" || r.kind === "brand"
+      ? "색인 등재"
+      : r.kind === "suggestions"
+        ? "가까운 항목"
+        : "참고서 밖";
+  const stampColor = stamp === "색인 등재" ? "#1d6b45" : stamp === "참고서 밖" ? "#b3261e" : "#57534a";
+  const name =
+    r.kind === "domain" ? r.entry.domain : r.kind === "brand" ? r.entry.name : r.query;
+  const text = `AI의 참고서 색인 ${stamp} ${name} ${headline} 측정 주 ${WEEK} 출처: GenRank.com 우리 도메인이 등재됐는지 찾아보기`;
+  const font = await loadKoreanFont(text);
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          background: "#f8f5ee",
+          color: "#171410",
+          fontFamily: font ? "Noto Sans KR" : "sans-serif",
+          padding: "56px 72px",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+          <div style={{ display: "flex", color: "#b3261e", fontSize: 30, fontWeight: 700 }}>
+            08 · 참고서 색인
+          </div>
+          <div style={{ display: "flex", color: "#8b8578", fontSize: 28, fontWeight: 700 }}>
+            AI의 참고서
+          </div>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            alignSelf: "flex-start",
+            marginTop: 44,
+            border: `3px solid ${stampColor}`,
+            color: stampColor,
+            fontSize: 28,
+            fontWeight: 900,
+            padding: "6px 18px",
+            transform: "rotate(-1.2deg)",
+          }}
+        >
+          {stamp}
+        </div>
+        <div style={{ display: "flex", fontSize: 72, fontWeight: 900, lineHeight: 1.2, marginTop: 30 }}>
+          {name}
+        </div>
+        <div style={{ display: "flex", fontSize: 36, color: "#57534a", lineHeight: 1.5, marginTop: 24 }}>
+          {headline}
+        </div>
+        <div style={{ display: "flex", color: "#8b8578", fontSize: 26, marginTop: "auto" }}>
+          측정 주 {WEEK} · 출처: GenRank.com · 우리 도메인도 찾아보기
         </div>
       </div>
     ),
