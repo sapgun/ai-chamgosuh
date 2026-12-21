@@ -63,11 +63,15 @@ export default async function Home({
       <Motion />
       <div className="hero">
         <div className="hero-meta-row">
-          <span>
-            주간 측정 <span className="red">{WEEK} 주</span>
+          <span className="hero-meta-item">
+            <span className="hero-meta-optional">주간 측정 </span>
+            <span className="red">{WEEK} 주</span>
           </span>
-          <span>AI 6곳 · 답변 {fmt(totalAnswers)}건</span>
-          <span>GenRank.com</span>
+          <span className="hero-meta-item">
+            AI 6곳 · <span className="hero-meta-optional">답변 </span>
+            {fmt(totalAnswers)}건
+          </span>
+          <span className="hero-meta-item">GenRank.com</span>
         </div>
         <div className="hero-grid">
           <h1>
