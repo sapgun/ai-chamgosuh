@@ -88,7 +88,7 @@ section.block > .sub { color: var(--ink-2); margin: 0 0 20px; font-size: 15px; }
 .domain-list .rank { font-family: "Noto Serif KR", serif; font-weight: 900; width: 30px; color: var(--ink-2); }
 .domain-list .rank.top { color: var(--accent); }
 .domain-list .name { font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.domain-list .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; }
+.domain-list .tag { white-space: nowrap; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; }
 .domain-list .count { font-weight: 800; text-align: right; }
 .domain-list .count small { display: block; font-weight: 500; color: var(--ink-2); font-size: 12px; }
 
@@ -117,7 +117,7 @@ section.block > .sub { color: var(--ink-2); margin: 0 0 20px; font-size: 15px; }
 .bar-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); align-items: center; }
 .bar-row:last-child { border-bottom: none; }
 .bar-row .label { font-weight: 700; overflow-wrap: anywhere; }
-.bar-row .label .tag { font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; color: #fff; margin-left: 6px; vertical-align: 1px; }
+.bar-row .label .tag { white-space: nowrap; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; color: #fff; margin-left: 6px; vertical-align: 1px; }
 .bar-track { grid-column: 1 / -1; height: 10px; background: var(--paper-2); border-radius: 5px; overflow: hidden; }
 .bar-fill { height: 100%; border-radius: 5px; transition: width 400ms ease, opacity 200ms ease; }
 .bar-row.off .label, .bar-row.off .val { opacity: 0.35; text-decoration: line-through; }
