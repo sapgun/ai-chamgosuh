@@ -19,6 +19,7 @@ import {
 import Reversal from "@/components/Reversal";
 import PrescriptionCard from "@/components/Prescription";
 import Motion from "@/components/Motion";
+import { RegionMap, TakeawayFig, Waffle } from "@/components/Figures";
 
 /** 역전 상태 공유 URL(?cat=&off=)이면 그 장면의 훅 문장과 OG 카드가 뜬다. */
 export async function generateMetadata({
@@ -101,6 +102,7 @@ export default async function Home({
                 <b>내 업종을 떠받치는 출처</b>
                 <span>AI 추천 뒤에서 실제로 인용되는 사이트가 어딘지 업종별로 확인합니다.</span>
               </span>
+              <TakeawayFig kind="sources" />
               <span className="ti-arrow" aria-hidden="true">→</span>
             </a>
             <a className="ti-item" href="#reversal">
@@ -109,6 +111,7 @@ export default async function Home({
                 <b>출처가 사라지면 흔들리는 브랜드</b>
                 <span>네이버 블로그 하나를 끄면 누가 떨어지는지 직접 눌러봅니다.</span>
               </span>
+              <TakeawayFig kind="reversal" />
               <span className="ti-arrow" aria-hidden="true">→</span>
             </a>
             <a className="ti-item" href="#prescription">
@@ -117,6 +120,7 @@ export default async function Home({
                 <b>AI별 공략 처방전 1장</b>
                 <span>ChatGPT·네이버 AI·Gemini마다 어디에 올려야 닿는지 뽑아드립니다.</span>
               </span>
+              <TakeawayFig kind="prescription" />
               <span className="ti-arrow" aria-hidden="true">→</span>
             </a>
           </div>
@@ -178,8 +182,34 @@ export default async function Home({
           AI마다 공략처가 다릅니다.
         </p>
         <p className="sub">
-          같은 질문을 받아도 AI마다 베끼는 곳이 다릅니다. 읽는 법: 막대 한 칸이 그 AI 답변 중
-          해당 출처 타입을 인용한 비율이고, 10% 이상인 칸에는 비율을 직접 적었습니다.
+          같은 질문을 받아도 AI마다 베끼는 곳이 다릅니다. 먼저 포털 인용 비율만 그림으로
+          비교합니다.
+        </p>
+        <p className="fig-caption diet-caption">
+          읽는 법: 점 100개가 그 AI 답변 100건, 초록 점이 포털(네이버·구글 등)을 인용한
+          답변입니다. 포털 인용이 많은 AI부터 놓았습니다.
+        </p>
+        <div className="diet-waffles">
+          {[...diet]
+            .map((d) => ({
+              ...d,
+              portalShare: d.shares.find((x) => x.type === "portal")?.share ?? 0,
+            }))
+            .sort((a, b) => b.portalShare - a.portalShare)
+            .map((d) => (
+              <div className="diet-waffle" key={d.modelId}>
+                <div className="dw-head">
+                  <span className="ai">{d.name}</span>
+                  <span className="dw-pct num">{pct(d.portalShare)}</span>
+                </div>
+                <Waffle share={d.portalShare} color={TYPE_COLORS.portal} />
+                <div className="dw-sub num">포털 인용 · 답변 {fmt(d.answers)}건 기준</div>
+              </div>
+            ))}
+        </div>
+        <p className="fig-caption diet-caption">
+          아래는 출처 타입 전체 구성입니다. 막대 한 칸이 그 AI 답변 중 해당 타입을 인용한
+          비율이고, 10% 이상인 칸에는 비율을 직접 적었습니다.
         </p>
         <div>
           {diet.map((d) => (
@@ -233,10 +263,13 @@ export default async function Home({
           지역 질문은 전국 순위와 다르게 움직입니다. 해운대·부산 질문에 6개 AI가 실제로 뭐라고
           답했는지, 어디를 인용했는지 봅니다.
         </p>
+        <RegionMap regions={regions} />
         <div className="region-grid">
-          {regions.map((r) => (
+          {regions.map((r, i) => (
             <article key={r.label} className="card region-card">
-              <div className="region-q">“{r.question}”</div>
+              <div className="region-q">
+                <span className="region-no num">{i + 1}</span>“{r.question}”
+              </div>
               {r.consensus && (
                 <p className="region-consensus">
                   AI 6곳이 전부 <b>{r.consensus}</b>를 언급했습니다.

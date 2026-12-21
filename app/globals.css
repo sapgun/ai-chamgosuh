@@ -618,3 +618,130 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
   .btn:active, .chip:active, .cat-card:active, .quiz-opt:active:not(:disabled),
   .switch-btn:active, .toggle-btn:active, .ti-item:active { transform: none; }
 }
+
+/* ---- 시각화 중심 고도화: 그림이 본문, 문장은 캡션 ---- */
+.fig-caption {
+  font-size: 12.5px; color: var(--ink-3); line-height: 1.65; margin: 12px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* takeaway 미니 도식 */
+.ti-fig { flex: none; width: 62px; height: 42px; align-self: center; }
+@media (min-width: 860px) {
+  .ti-fig { width: 72px; height: 48px; margin-top: 10px; }
+  .ti-item { flex-wrap: wrap; }
+  .ti-body { flex-basis: calc(100% - 40px); }
+}
+.fig-dot.accent { fill: var(--accent); }
+.fig-dot.ink { fill: var(--ink); }
+.fig-dot.faint { fill: var(--line-strong); }
+.fig-line { fill: none; stroke-width: 1.6; }
+.fig-line.accent { stroke: var(--accent); }
+.fig-line.ink { stroke: var(--ink); }
+.fig-line.faint { stroke: var(--line-strong); }
+.fig-box { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; }
+.fig-rule { stroke: var(--ink-3); stroke-width: 1.6; stroke-linecap: round; }
+.fig-rule.strong { stroke: var(--ink); stroke-width: 2; }
+.fig-bar { stroke-width: 5; stroke-linecap: butt; }
+.fig-bar.ink { stroke: var(--ink); }
+.fig-bar.faint { stroke: var(--line-strong); }
+.fig-arrow { fill: none; stroke-width: 2; }
+.fig-arrow.down, .fig-arrow-head.down { stroke: var(--accent); }
+.fig-arrow.up, .fig-arrow-head.up { stroke: var(--good); }
+.fig-arrow-head { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.fig-card { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; }
+.fig-stamp { fill: none; stroke: var(--accent); stroke-width: 1.8; }
+.fig-stamp-check { fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 편집국 메모 그림 */
+.intel-fig {
+  min-height: 138px; display: flex; align-items: center; justify-content: center;
+  margin: 6px 0 4px;
+}
+.intel-fig.gauge-fig { flex-direction: column; align-items: stretch; justify-content: center; }
+.intel-donut { width: 128px; height: 128px; flex: none; }
+.donut-center {
+  font-family: var(--font-serif); font-weight: 900; font-size: 25px; fill: var(--ink);
+  letter-spacing: -0.02em;
+}
+.donut-center-sub { font-family: var(--font-mono); font-size: 10px; font-weight: 600; fill: var(--ink-3); }
+.intel-venn { width: 100%; max-width: 196px; height: auto; flex: none; }
+.venn-a { fill: rgb(23 20 16 / 0.10); stroke: var(--ink); stroke-width: 1.6; }
+.venn-b { fill: rgb(179 38 30 / 0.16); stroke: var(--accent); stroke-width: 1.6; }
+.venn-center {
+  font-family: var(--font-serif); font-weight: 900; font-size: 21px; fill: var(--ink);
+  letter-spacing: -0.02em;
+}
+.venn-center-sub { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; fill: var(--ink-2); }
+.venn-label { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; fill: var(--ink-3); }
+.conc-legend .dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: -1px; }
+.conc-legend .dot.hatch {
+  background: repeating-linear-gradient(45deg, var(--paper-2) 0 2px, var(--line-strong) 2px 4px);
+}
+.gauge-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+  margin-bottom: 12px;
+}
+.gauge-brand { font-family: var(--font-serif); font-weight: 900; font-size: 21px; letter-spacing: -0.015em; min-width: 0; overflow-wrap: anywhere; }
+.gauge-pct { font-family: var(--font-serif); font-weight: 900; font-size: 34px; color: var(--accent); letter-spacing: -0.02em; line-height: 1; flex: none; }
+.gauge-bar {
+  position: relative; height: 20px; overflow: hidden;
+  background: repeating-linear-gradient(45deg, var(--paper-2) 0 4px, var(--line) 4px 8px);
+  border: 1px solid var(--line-strong);
+}
+.gauge-fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+.gauge-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: 0.55; }
+.gauge-scale {
+  display: flex; justify-content: space-between; margin-top: 6px;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; color: var(--ink-3);
+}
+.vuln-list .vbar {
+  flex: 1; min-width: 40px; height: 7px; background: var(--paper-2); position: relative; overflow: hidden;
+}
+.vuln-list .vbar > span { position: absolute; inset: 0 auto 0 0; background: var(--accent); opacity: 0.75; }
+.intel-sentences li { font-size: 13.5px; color: var(--ink-2); margin-bottom: 9px; }
+
+/* 편식 와플 */
+.diet-caption { margin: 0 0 16px; max-width: 640px; }
+.diet-waffles {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 0;
+  border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line-strong);
+  margin-bottom: 30px;
+}
+.diet-waffle { padding: 18px 18px 16px 0; border-bottom: 1px solid var(--line); }
+.diet-waffle:nth-child(even) { border-left: 1px solid var(--line); padding-left: 18px; padding-right: 0; }
+.diet-waffle:nth-last-child(-n+2) { border-bottom: none; }
+.dw-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+.dw-head .ai { font-family: var(--font-serif); font-weight: 900; font-size: 15.5px; letter-spacing: -0.01em; min-width: 0; }
+.dw-pct { font-family: var(--font-serif); font-weight: 900; font-size: 26px; letter-spacing: -0.02em; line-height: 1; color: var(--ink); flex: none; }
+.diet-waffle:first-child .dw-pct { color: var(--accent); }
+.waffle { width: 100%; max-width: 168px; height: auto; display: block; }
+.dw-sub { font-family: var(--font-mono); font-size: 10.5px; font-weight: 600; color: var(--ink-3); margin-top: 9px; }
+@media (min-width: 760px) {
+  .diet-waffles { grid-template-columns: repeat(3, 1fr); }
+  .diet-waffle { padding: 20px 24px 18px 0; }
+  .diet-waffle:nth-child(even) { border-left: none; padding-left: 0; padding-right: 24px; }
+  .diet-waffle:not(:nth-child(3n+1)) { border-left: 1px solid var(--line); padding-left: 24px; }
+  .diet-waffle:nth-child(3n) { padding-right: 0; }
+  .diet-waffle:nth-last-child(-n+3) { border-bottom: none; }
+}
+
+/* 해운대 도식 지도 */
+.region-map { margin: 0 0 22px; }
+.region-map svg { width: 100%; height: auto; display: block; }
+.map-coast { fill: none; stroke: var(--ink); stroke-width: 2; }
+.map-boundary { fill: none; stroke: var(--line-strong); stroke-width: 1.6; stroke-dasharray: 7 6; }
+.map-city-label { font-family: var(--font-serif); font-weight: 900; font-size: 30px; fill: var(--line-strong); letter-spacing: 0.14em; }
+.map-district-label { font-family: var(--font-serif); font-weight: 900; font-size: 19px; fill: var(--ink); letter-spacing: 0.06em; }
+.map-sea-label { font-family: var(--font-serif); font-weight: 700; font-size: 16px; fill: var(--ink-3); letter-spacing: 0.3em; }
+.map-pin { fill: var(--card); stroke: var(--ink); stroke-width: 1.8; }
+.map-pin-ring { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.map-pin-no { font-family: var(--font-mono); font-weight: 600; font-size: 15px; fill: var(--ink); text-anchor: middle; }
+.map-pin-label { font-family: var(--font-body); font-weight: 700; font-size: 14.5px; fill: var(--ink); letter-spacing: -0.01em; }
+.map-pin-sub { font-family: var(--font-mono); font-weight: 600; font-size: 11px; fill: var(--ink-3); }
+.region-no {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; margin-right: 9px; vertical-align: -3px;
+  border: 1.6px solid var(--ink); border-radius: 50%;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+}
