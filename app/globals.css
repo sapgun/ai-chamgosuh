@@ -110,7 +110,7 @@ main { max-width: 920px; margin: 0 auto; padding: 0 20px 88px; }
     linear-gradient(100deg, rgb(242 208 107 / 0.55), rgb(242 208 107 / 0.9) 18%, rgb(242 208 107 / 0.75) 82%, rgb(242 208 107 / 0.5)),
     linear-gradient(transparent 60%, var(--hl) 60%, var(--hl) 95%, transparent 95%);
   background-size: 100% 36%, 100% 100%;
-  background-position: 0 88%, 0 0;
+  background-position: 0 83%, 0 0;
   background-repeat: no-repeat;
   padding: 0 2px;
 }
@@ -1162,7 +1162,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 /* 시안 적용 검수 수정: 모바일 마스트헤드 한 줄 유지, 레드펜 밑줄 위치 */
 .topbar nav a { white-space: nowrap; }
-.hero h1 .hl { background-position: 0 88%; background-size: 100% 0.065em; padding-bottom: 0; }
+.hero h1 .hl { background-position: 0 83%; background-size: 100% 0.065em; padding-bottom: 0; }
 @media (max-width: 640px) {
   .brand { gap: 8px; }
   .brand-name { font-size: 18px; }
