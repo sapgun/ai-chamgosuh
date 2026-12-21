@@ -15,7 +15,7 @@
  * 결과: data/snapshot-<week_start>.json
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -82,6 +82,83 @@ async function getOnce(path) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** 지역 패널: 부산·해운대 질문별 AI 답변과 인용 출처 */
+export const REGIONAL_PANEL = [
+  { leaf: "places-cafes", region: "busan-haeundae", label: "해운대 카페" },
+  { leaf: "services-home-remodeling", region: "busan-haeundae", label: "해운대 인테리어" },
+  { leaf: "services-health-dental", region: "busan-haeundae", label: "해운대 치과" },
+  { leaf: "services-pets-vets", region: "busan-haeundae", label: "해운대 동물병원" },
+  { leaf: "places-cafes", region: "busan", label: "부산 카페" },
+];
+
+async function collectRegional(week) {
+  const regions = (await get("/regions?language=ko")).regions;
+  const bySlug = new Map(regions.map((r) => [r.slug, r]));
+  const items = [];
+  for (const p of REGIONAL_PANEL) {
+    const reg = bySlug.get(p.region);
+    if (!reg) continue;
+    const qs = await get(`/categories/${p.leaf}/questions?language=ko&region_id=${reg.id}&limit=5`);
+    await sleep(2200);
+    const q = qs.questions?.[0];
+    if (!q) continue;
+    const res = await get(`/questions/${q.slug}/results?language=ko`);
+    await sleep(2200);
+    const entName = new Map((res.entities ?? []).map((e) => [e.id, e.name]));
+    const models = (res.responses ?? []).map((r) => ({
+      model_id: r.model_id,
+      entities: (r.entities ?? [])
+        .map((e) => entName.get(e.entity_id) ?? e.name ?? e.entity_id)
+        .filter(Boolean),
+      citations: (r.citations ?? [])
+        .map((c) => c.domain ?? (c.url ? new URL(c.url).hostname : null))
+        .filter(Boolean),
+    }));
+    items.push({
+      ...p,
+      region_name: reg.name_ko,
+      question: q.text,
+      slug: q.slug,
+      week_start: res.week_start,
+      models,
+      entity_count: res.entities?.length ?? 0,
+    });
+    console.log(`지역 ${p.label}: ${q.text} (엔티티 ${res.entities?.length ?? 0})`);
+  }
+  const out = join(ROOT, "data", `regional-${week}.json`);
+  writeFileSync(
+    out,
+    JSON.stringify(
+      { week_start: week, collected_at: new Date().toISOString(), source: "GenRank.com", items },
+      null,
+      1
+    )
+  );
+  console.log(`지역 데이터 완료: ${out}`);
+}
+
+/** data/snapshot-*.json 을 최신 주가 앞인 레지스트리로 다시 쓴다 (주간 누적) */
+function writeSnapshotRegistry() {
+  const files = readdirSync(join(ROOT, "data"))
+    .filter((f) => /^snapshot-\d{4}-\d{2}-\d{2}\.json$/.test(f))
+    .sort()
+    .reverse();
+  const imports = files
+    .map((f, i) => `import snapshot${i} from "./${f}";`)
+    .join("\n");
+  const body = `/**
+ * 주간 스냅샷 레지스트리 (최신 주가 앞).
+ * 새 측정 주를 수집하면 scripts/collect.mjs 가 이 파일을 다시 쓴다.
+ * 스냅샷이 2개 이상이면 홈의 "지난주 대비 출처 변동" 섹션이 켜진다.
+ */
+${imports}
+
+export const SNAPSHOTS: any[] = [${files.map((_, i) => `snapshot${i}`).join(", ")}];
+`;
+  writeFileSync(join(ROOT, "data", "snapshots.ts"), body);
+  console.log(`스냅샷 레지스트리 갱신: ${files.join(", ")}`);
+}
+
 async function main() {
   mkdirSync(join(ROOT, "data"), { recursive: true });
   const sources = await get("/sources?language=ko");
@@ -115,6 +192,8 @@ async function main() {
   };
   const out = join(ROOT, "data", `snapshot-${week}.json`);
   writeFileSync(out, JSON.stringify(snapshot));
+  writeSnapshotRegistry();
+  await collectRegional(week);
   console.log(`완료: ${out} (API 호출 ${calls}건)`);
 }
 

@@ -1,0 +1,142 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReversalCategory } from "@/lib/data";
+import { fmt } from "@/lib/data";
+
+const ROW_H = 54;
+
+/**
+ * 홈 전면 순위 역전 시뮬레이션.
+ * 지지량 = 최근 4주, 출처가 브랜드를 언급한 답변과 함께 인용된 횟수 합(graph links).
+ * 출처를 끄면 그 연결만큼 지지량이 빠진다고 가정한 추정치이며,
+ * GenRank 공식 순위가 아니다. 이 계산 방식은 화면에 그대로 적는다.
+ */
+export default function Reversal({ data, week }: { data: ReversalCategory[]; week: string }) {
+  const defaultKey = data.find((d) => d.key === "services-restaurant-brands")?.key ?? data[0].key;
+  const [key, setKey] = useState(defaultKey);
+  const [offId, setOffId] = useState<string | null>(null);
+  const played = useRef(false);
+  const cat = data.find((d) => d.key === key) ?? data[0];
+  const source = cat.sources.find((s) => s.id === offId) ?? null;
+
+  // 첫 진입 시 대표 출처를 한 번 자동으로 꺼서 역전 장면을 보여준다.
+  useEffect(() => {
+    if (played.current) return;
+    played.current = true;
+    const t = setTimeout(() => setOffId(cat.sources[0]?.id ?? null), 1100);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const rows = useMemo(() => {
+    const base = cat.entities.map((e, i) => ({ ...e, beforePos: i + 1 }));
+    const after = base
+      .map((e) => ({ ...e, left: e.support - (source?.cuts[e.id] ?? 0) }))
+      .sort((a, b) => b.left - a.left);
+    const pos = new Map(after.map((e, i) => [e.id, i + 1]));
+    return base.map((e) => ({
+      ...e,
+      left: e.support - (source?.cuts[e.id] ?? 0),
+      cut: source?.cuts[e.id] ?? 0,
+      afterPos: pos.get(e.id) ?? e.beforePos,
+    }));
+  }, [cat, source]);
+
+  const maxSupport = Math.max(1, ...rows.map((r) => r.support));
+  const faller = source
+    ? [...rows].sort((a, b) => b.afterPos - b.beforePos - (a.afterPos - a.beforePos))[0]
+    : null;
+  const hook =
+    source && faller && faller.afterPos > faller.beforePos
+      ? `${cat.label} 지지량 ${faller.beforePos}위 ${faller.name}, ${source.label}를 끄면 ${faller.afterPos}위로 떨어집니다.`
+      : `${cat.label} 브랜드 순위는 어떤 출처 위에 서 있을까요? 출처를 꺼보세요.`;
+
+  const pick = (k: string) => {
+    setKey(k);
+    setOffId(null);
+  };
+
+  return (
+    <section className="block reversal" aria-label="순위 역전 시뮬레이션">
+      <div className="kicker">출처 공략집 · {week} 주 측정</div>
+      <h2 className="reversal-hook">{hook}</h2>
+      <p className="sub">
+        AI 추천 순위의 배후에는 인용 출처가 있습니다. 출처 하나를 끄면 어떤 브랜드가 흔들리는지
+        직접 눌러보세요.
+      </p>
+
+      <div className="chips" role="tablist" aria-label="업종 선택">
+        {data.map((d) => (
+          <button key={d.key} className={`chip ${d.key === key ? "on" : ""}`} onClick={() => pick(d.key)}>
+            {d.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="source-switches" role="group" aria-label="출처 끄기">
+        {cat.sources.map((s) => (
+          <button
+            key={s.id}
+            className={`switch-btn ${offId === s.id ? "off" : ""}`}
+            onClick={() => setOffId(offId === s.id ? null : s.id)}
+            aria-pressed={offId === s.id}
+          >
+            <span className="switch-track"><span className="switch-thumb" /></span>
+            {s.label} {offId === s.id ? "꺼짐" : "끄기"}
+          </button>
+        ))}
+      </div>
+
+      <div className="card reversal-card">
+        <div className="reversal-list" style={{ height: rows.length * ROW_H }}>
+          {rows.map((r) => {
+            const delta = r.beforePos - r.afterPos;
+            return (
+              <div
+                key={r.id}
+                className="reversal-row"
+                style={{ transform: `translateY(${(r.afterPos - 1) * ROW_H}px)`, height: ROW_H }}
+              >
+                <span className={`rank num ${r.afterPos <= 3 ? "top" : ""}`}>{r.afterPos}</span>
+                <span className="reversal-main">
+                  <span className="reversal-name">
+                    {r.name}
+                    {source && delta !== 0 && (
+                      <span className={delta > 0 ? "delta-up" : "delta-down"}>
+                        {delta > 0 ? `▲${delta}` : `▼${-delta}`}
+                      </span>
+                    )}
+                  </span>
+                  <span className="reversal-bar">
+                    <span
+                      className="reversal-fill"
+                      style={{ width: `${(r.left / maxSupport) * 100}%` }}
+                    />
+                    {source && r.cut > 0 && (
+                      <span
+                        className="reversal-cut"
+                        style={{ width: `${(r.cut / maxSupport) * 100}%` }}
+                      />
+                    )}
+                  </span>
+                </span>
+                <span className="reversal-val num">
+                  {fmt(r.left)}
+                  {source && r.cut > 0 && <small>−{fmt(r.cut)}</small>}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <p className="source-note">
+        지지량 = 최근 4주 출처-브랜드 인용 연결 횟수 합. 출처를 끄면 그 연결만큼 빠진다고 가정한
+        추정치이며 GenRank 공식 순위와 다를 수 있습니다. 측정 주 {week} · 출처:{" "}
+        <a href="https://www.genrank.com" target="_blank" rel="noreferrer">
+          GenRank.com
+        </a>
+      </p>
+    </section>
+  );
+}

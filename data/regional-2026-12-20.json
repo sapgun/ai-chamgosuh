@@ -1,0 +1,711 @@
+{
+ "week_start": "2026-12-20",
+ "collected_at": "2026-12-21T01:45:34.693Z",
+ "source": "GenRank.com",
+ "items": [
+  {
+   "leaf": "places-cafes",
+   "region": "busan-haeundae",
+   "label": "해운대 카페",
+   "region_name": "해운대구",
+   "question": "해운대 카페 추천해 줘",
+   "slug": "places-cafes--busan-haeundae",
+   "week_start": "2026-12-20",
+   "models": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      "스노잉클라우드",
+      "엣지993",
+      "모모스커피 마린시티점",
+      "수월경화",
+      "바다당",
+      "오브커피살롱",
+      "비비비당",
+      "WHO'S WHO MUMU Bakery",
+      "히토",
+      "랑데자뷰 해운대점",
+      "오프온",
+      "코오리마찌 해운대해리단길",
+      "OPS 해운대점",
+      "마그디저트랩"
+     ],
+     "citations": [
+      "tournews21.com",
+      "staylog.co.kr",
+      "triple.guide",
+      "kr.trip.com",
+      "news.jkn.co.kr",
+      "kr.trip.com",
+      "kr.trip.com",
+      "itempangpang.com",
+      "autoreserve.com"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      "워킹홀리데이 해운대",
+      "스타벅스 하버타운점",
+      "로우앤스윗 로스터리 (해운대)",
+      "금송덕미 해운대 해리단길점",
+      "비비비당",
+      "프루터리 포레스트",
+      "청사포역",
+      "모모스커피 마린시티점"
+     ],
+     "citations": [
+      "youtube.com",
+      "fruiterie.co.kr",
+      "youtube.com",
+      "youtube.com",
+      "note.com"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      "엣지993",
+      "스노잉클라우드",
+      "금송덕미",
+      "바다당"
+     ],
+     "citations": [
+      "ktripon.com",
+      "english.visitkorea.or.kr",
+      "deokmi.com",
+      "badadangcafe.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      "모모스커피 마린시티점",
+      "로우앤스윗 로스터리 (해운대)",
+      "금송덕미 해운대 해리단길점",
+      "히토",
+      "워킹홀리데이 해운대",
+      "WHO'S WHO MUMU Bakery",
+      "오션브리즈",
+      "랑데자뷰 해운대점"
+     ],
+     "citations": [
+      "traveling-cat.tistory.com",
+      "instagram.com",
+      "diningcode.com",
+      "instagram.com",
+      "m.blog.naver.com",
+      "m.blog.naver.com",
+      "hotplace-hunter.tistory.com",
+      "v.daum.net"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      "바다당",
+      "듀플릿 부산 해운대 해리단길점",
+      "파리앤케이크",
+      "아틀리에 스미다 미포점",
+      "WHO'S WHO MUMU Bakery",
+      "비비비당",
+      "스탠다드브레드 해운대",
+      "워킹홀리데이 해운대",
+      "오이라",
+      "부산당 해운대본점"
+     ],
+     "citations": [
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      "프루터리 포레스트",
+      "워킹홀리데이 해운대",
+      "카페해운대1994",
+      "리러브",
+      "모어라운지",
+      "행커",
+      "스트럿 커피",
+      "마린시티 엘마"
+     ],
+     "citations": [
+      "blog.naver.com",
+      "blog.naver.com",
+      "blog.naver.com",
+      "blog.naver.com",
+      "blog.naver.com"
+     ]
+    }
+   ],
+   "entity_count": 71
+  },
+  {
+   "leaf": "services-home-remodeling",
+   "region": "busan-haeundae",
+   "label": "해운대 인테리어",
+   "region_name": "해운대구",
+   "question": "해운대 인테리어 업체 추천해 줘",
+   "slug": "services-home-remodeling--busan-haeundae",
+   "week_start": "2026-12-20",
+   "models": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      "지투인테리어",
+      "빛솔인테리어",
+      "제이디컴퍼니",
+      "로만인테리어",
+      "나인인테리어",
+      "에코하우징",
+      "준하우징",
+      "디와이에스앤디"
+     ],
+     "citations": [
+      "daangn.com",
+      "82cook.com"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      "지반디자인",
+      "필립인테리어",
+      "제이인테리어디자인 (J.Design)",
+      "노브인테리어",
+      "청은인테리어디자인"
+     ],
+     "citations": [
+      "myziban.com",
+      "philipinterior.com",
+      "jdesign-interior.com",
+      "nobinterior.com",
+      "cheongeun.co.kr"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      "재경디자인",
+      "홍익인간 디자인랩",
+      "아민아이씨",
+      "십삼월디자인"
+     ],
+     "citations": [
+      "jaekyungdesign.com",
+      "designhongik.imweb.me",
+      "amine0804.com",
+      "13monthdesign.kr"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      "지반 스페이셜 디자인",
+      "필립인테리어",
+      "인디언즈 인테리어",
+      "프로젝트씨인테리어",
+      "대일하우징",
+      "보컨셉 부산쇼룸",
+      "(주)인포레수입가구",
+      "무브먼트랩 부산"
+     ],
+     "citations": [
+      "philipinterior.com",
+      "indeans.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      "한샘 플래그십 부산센텀",
+      "루프트맨션",
+      "베스트슬립 부산센텀 쇼룸",
+      "뉴미",
+      "오묘한상점",
+      "무브먼트랩 부산",
+      "나나하우스",
+      "히피몬드 리빙",
+      "씰리침대 부산해운대점",
+      "가구쇼핑 선프라자"
+     ],
+     "citations": [
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      "한샘 플래그십 부산센텀",
+      "정인테리어",
+      "필립인테리어",
+      "인디언즈 인테리어",
+      "지반 스페이셜 디자인"
+     ],
+     "citations": [
+      "genrank.com",
+      "genrank.com",
+      "daangn.com",
+      "blog.naver.com",
+      "cafe.naver.com",
+      "blog.naver.com"
+     ]
+    }
+   ],
+   "entity_count": 73
+  },
+  {
+   "leaf": "services-health-dental",
+   "region": "busan-haeundae",
+   "label": "해운대 치과",
+   "region_name": "해운대구",
+   "question": "해운대 치과 추천해 줘",
+   "slug": "services-health-dental--busan-haeundae",
+   "week_start": "2026-12-20",
+   "models": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      "금강치과",
+      "서울하이안치과의원 해운대점",
+      "하얀이치과",
+      "베리웰치과의원",
+      "조옥인치과의원",
+      "센텀뉴욕치과",
+      "자기치아살리기드림플란트치과의원"
+     ],
+     "citations": [
+      "daangn.com"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      "해운대로치과의원",
+      "결치과",
+      "해운대 센텀 어썸치과"
+     ],
+     "citations": [
+      "xn--vb0b27iv3ev9qr5i5vk.com",
+      "k2implant.com",
+      "awesomdental.com"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      "더화이트치과의원",
+      "연세센텀치과교정과치과의원",
+      "결치과"
+     ],
+     "citations": [
+      "hira.or.kr",
+      "yscentum.com",
+      "today-dental.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      "센텀하트치과의원",
+      "해운대로치과의원",
+      "더화이트치과의원",
+      "센텀시티치과의원",
+      "결치과",
+      "세계로치과병원 해운대센텀점",
+      "연세센텀치과교정과치과의원",
+      "미소를만드는치과교정과치과의원",
+      "제니스라인치과교정과치과의원",
+      "네이버 예약"
+     ],
+     "citations": []
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      "뉴욕스마일 치과의원",
+      "더블유에스치과병원",
+      "센텀뉴욕치과",
+      "서울하이안치과의원 해운대점",
+      "우리바른치과의원 해운대",
+      "유디해운대치과의원",
+      "재생플란트치과의원",
+      "미소를만드는치과교정과치과의원",
+      "센텀오딧세이치과의원",
+      "자기치아살리기드림플란트치과의원",
+      "네이버 예약"
+     ],
+     "citations": [
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [],
+     "citations": [
+      "kin.naver.com",
+      "kin.naver.com",
+      "cashdoc.me",
+      "blog.naver.com",
+      "dentalweb.co.kr",
+      "koreabestclinic.com"
+     ]
+    }
+   ],
+   "entity_count": 45
+  },
+  {
+   "leaf": "services-pets-vets",
+   "region": "busan-haeundae",
+   "label": "해운대 동물병원",
+   "region_name": "해운대구",
+   "question": "해운대 동물병원 추천해 줘",
+   "slug": "services-pets-vets--busan-haeundae",
+   "week_start": "2026-12-20",
+   "models": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      "해운대24시동물의료원",
+      "해운대 플러스동물병원",
+      "해운대동물메디컬센터",
+      "해운대 케이 동물병원",
+      "힐동물병원",
+      "해바른동물메디컬센터",
+      "인센텀 동물병원",
+      "벡스코 동물병원",
+      "박창언 동물병원",
+      "누리동물병원",
+      "해밀동물병원"
+     ],
+     "citations": [
+      "hospital.fitpetmall.com",
+      "hospital.fitpetmall.com",
+      "onlineebc.org",
+      "hospital.fitpetmall.com",
+      "meongsiljang.com"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      "해운대24시동물의료원",
+      "해운대동물메디컬센터",
+      "큰마음동물메디컬센터",
+      "해운대 플러스동물병원"
+     ],
+     "citations": [
+      "hospital.fitpetmall.com",
+      "bemypet.kr",
+      "ban-life.com",
+      "pet.huzy.net",
+      "keunmaumanimalmedicalcenter.com",
+      "plusah.co.kr",
+      "bemypet.kr"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      "해운대24시동물의료원",
+      "해운대 플러스동물병원",
+      "해운대센트럴동물의료센터"
+     ],
+     "citations": [
+      "pet.kbizin.com",
+      "daangn.com",
+      "vetping.net"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      "큰마음동물메디컬센터",
+      "해운대 플러스동물병원",
+      "아이센텀 동물메디컬센터",
+      "해운대조은동물병원",
+      "해밀동물병원",
+      "센텀동물메디컬센터 24시",
+      "부산 24시UN동물의료센터"
+     ],
+     "citations": []
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      "해운대 플러스동물병원",
+      "큰마음동물메디컬센터",
+      "힐동물병원",
+      "해운대센트럴동물의료센터",
+      "해바른동물메디컬센터",
+      "해운대24시동물의료원",
+      "윤은채 재활·한방 동물병원",
+      "마린시티동물병원",
+      "해운대 케이 동물병원",
+      "리안동물병원"
+     ],
+     "citations": [
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      "해운대 플러스동물병원",
+      "아이센텀 동물메디컬센터",
+      "큰마음동물메디컬센터",
+      "해바른동물메디컬센터",
+      "마린숲동물병원"
+     ],
+     "citations": [
+      "blog.naver.com",
+      "dailycomein.com",
+      "a2.qlflqwhd.co.kr",
+      "maruvet.com",
+      "patpat.co.kr"
+     ]
+    }
+   ],
+   "entity_count": 36
+  },
+  {
+   "leaf": "places-cafes",
+   "region": "busan",
+   "label": "부산 카페",
+   "region_name": "부산광역시",
+   "question": "부산 카페 추천해 줘",
+   "slug": "places-cafes--busan",
+   "week_start": "2026-12-20",
+   "models": [
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "entities": [
+      "라온 (카페)",
+      "파도",
+      "송정 후엘고",
+      "웨이브온커피",
+      "카페 385",
+      "모모스커피",
+      "모모스커피 영도",
+      "베르크로스터스",
+      "블랙업커피",
+      "티원",
+      "파*카F (동래구 금정마을)",
+      "포레스트3002 (녹산동, 강서구)",
+      "정란각",
+      "브라운핸즈백제",
+      "신기산업",
+      "카페 진목",
+      "데이오프데이",
+      "삼정타워큐라운지",
+      "카엘리움",
+      "제이엠커피로스터스"
+     ],
+     "citations": [
+      "lveden.com",
+      "tripsoda.com",
+      "visitbusan.net",
+      "flyingcc.co.kr",
+      "visitbusan.net",
+      "kr.hotels.com",
+      "triple.guide"
+     ]
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "entities": [
+      "언폴드커피",
+      "블랙업커피",
+      "모모스커피",
+      "웨이브온커피",
+      "까사 부사노 (해운대점)",
+      "헤이든",
+      "신기산업",
+      "카린",
+      "청사포 앨리스 도넛"
+     ],
+     "citations": [
+      "youtube.com",
+      "koreafo.com",
+      "kr.trip.com",
+      "yoonglife.tistory.com",
+      "metizen.co.kr",
+      "busan.com",
+      "chul10002.tistory.com",
+      "swaglog.tistory.com",
+      "busan-where.com"
+     ]
+    },
+    {
+     "model_id": "openai/gpt-6-luna",
+     "entities": [
+      "모모스커피 영도",
+      "웨이브온커피",
+      "카페 385",
+      "전포카페거리"
+     ],
+     "citations": [
+      "momos2007.cafe24.com",
+      "visitbusan.net",
+      "visitbusan.net",
+      "visitbusan.net"
+     ]
+    },
+    {
+     "model_id": "serpapi/google-ai-overview",
+     "entities": [
+      "miffy cafe busan",
+      "피아크",
+      "Blue House on The Stairs",
+      "Turn around",
+      "COFFEE ROMAN 2nd street branch",
+      "오월생",
+      "테라로사 수영점",
+      "파로스"
+     ],
+     "citations": [
+      "lifetv.kr",
+      "m.blog.naver.com",
+      "m.blog.naver.com",
+      "v.daum.net"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-mode",
+     "entities": [
+      "힙피",
+      "파머스 전포점",
+      "워킹홀리데이 민락",
+      "카페 만디",
+      "바다당 해운대 청사포역",
+      "듀플릿 부산 광안점",
+      "어퍼이스트베이커리",
+      "더빌리지샵",
+      "라프 광안리점",
+      "듀플릿 부산 해운대 해리단길점"
+     ],
+     "citations": [
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "map.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com",
+      "m.place.naver.com"
+     ]
+    },
+    {
+     "model_id": "serpapi/naver-ai-overview",
+     "entities": [
+      "라이크댓커피 로스터즈",
+      "여운로스터리",
+      "히떼로스터리 전포점",
+      "프론트커피",
+      "삶은향기"
+     ],
+     "citations": [
+      "blog.naver.com",
+      "blog.naver.com",
+      "blog.naver.com",
+      "blog.naver.com",
+      "blog.naver.com"
+     ]
+    }
+   ],
+   "entity_count": 110
+  }
+ ]
+}

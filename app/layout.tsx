@@ -23,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             AI의 참고서
           </Link>
           <nav>
+            <Link href="/prescription">처방전</Link>
             <Link href="/explore">출처 탐색</Link>
             <Link href="/quiz">30초 퀴즈</Link>
           </nav>
