@@ -89,8 +89,8 @@ export function Waffle({ share, color }: { share: number; color: string }) {
 
 const PIN_POS: { x: number; y: number; lx: number; ly: number; anchor: "start" | "end" | "middle" }[] = [
   { x: 478, y: 118, lx: 478, ly: 84, anchor: "middle" }, // 해운대 카페
-  { x: 540, y: 168, lx: 560, ly: 140, anchor: "middle" }, // 해운대 인테리어
-  { x: 452, y: 196, lx: 420, ly: 232, anchor: "middle" }, // 해운대 치과
+  { x: 540, y: 176, lx: 566, ly: 138, anchor: "middle" }, // 해운대 인테리어
+  { x: 452, y: 196, lx: 398, ly: 186, anchor: "middle" }, // 해운대 치과
   { x: 522, y: 238, lx: 540, ly: 282, anchor: "middle" }, // 해운대 동물병원
   { x: 268, y: 158, lx: 268, ly: 118, anchor: "middle" }, // 부산 카페
 ];

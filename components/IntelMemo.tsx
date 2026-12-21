@@ -108,11 +108,11 @@ function OverlapVenn({ intel }: { intel: CategoryIntel }) {
       <text x="84" y="58" textAnchor="middle" className="venn-center-sub">
         평균 겹침
       </text>
-      <text x={Math.max(2, cx1 - r)} y="99" textAnchor="start" className="venn-label">
-        AI 한 곳의 출처
+      <text x="2" y="99" textAnchor="start" className="venn-label">
+        한 AI 출처
       </text>
-      <text x={Math.min(166, cx2 + r)} y="99" textAnchor="end" className="venn-label">
-        다른 AI의 출처
+      <text x="166" y="99" textAnchor="end" className="venn-label">
+        다른 AI 출처
       </text>
     </svg>
   );
