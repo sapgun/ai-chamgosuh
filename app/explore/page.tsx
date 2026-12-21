@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Explore from "@/components/Explore";
 import PrescriptionCard from "@/components/Prescription";
+import Motion from "@/components/Motion";
 import { WEEK, categories, categoryIntels, prescriptions } from "@/lib/data";
 
 export async function generateMetadata({
@@ -40,6 +41,7 @@ export default async function ExplorePage({
   const initial = cats.some((c) => c.key === cat) ? (cat as string) : cats[0].key;
   return (
     <>
+      <Motion />
       <Explore cats={cats} intels={categoryIntels()} initialKey={initial} week={WEEK} />
       <section className="block">
         <h2>이 업종 처방전</h2>

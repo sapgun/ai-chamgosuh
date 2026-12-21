@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { WEEK, prescriptions } from "@/lib/data";
 import PrescriptionCard from "@/components/Prescription";
+import Motion from "@/components/Motion";
 
 export async function generateMetadata({
   searchParams,
@@ -35,6 +36,7 @@ export default async function PrescriptionPage({
   const item = items.find((i) => i.key === cat) ?? items[0];
   return (
     <>
+      <Motion />
       <div className="hero hero-sub">
         <h1>
           {item.label}, 어디에 올려야

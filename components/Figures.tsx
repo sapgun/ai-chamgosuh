@@ -89,7 +89,7 @@ export function Waffle({ share, color }: { share: number; color: string }) {
 
 const PIN_POS: { x: number; y: number; lx: number; ly: number; anchor: "start" | "end" | "middle" }[] = [
   { x: 478, y: 122, lx: 470, ly: 80, anchor: "middle" }, // 해운대 카페
-  { x: 540, y: 182, lx: 572, ly: 132, anchor: "middle" }, // 해운대 인테리어
+  { x: 540, y: 182, lx: 580, ly: 124, anchor: "middle" }, // 해운대 인테리어
   { x: 452, y: 200, lx: 384, ly: 188, anchor: "middle" }, // 해운대 치과
   { x: 522, y: 238, lx: 540, ly: 282, anchor: "middle" }, // 해운대 동물병원
   { x: 268, y: 158, lx: 268, ly: 118, anchor: "middle" }, // 부산 카페
@@ -128,7 +128,7 @@ export function RegionMap({ regions }: { regions: RegionalItem[] }) {
           if (!pos) return null;
           const radius = 11 + Math.sqrt(r.entityCount) * 1.05;
           return (
-            <g key={r.label}>
+            <g key={r.label} className="map-pin-g">
               {r.consensus && <circle cx={pos.x} cy={pos.y} r={radius + 5} className="map-pin-ring" />}
               <circle cx={pos.x} cy={pos.y} r={radius} className="map-pin" />
               <text x={pos.x} y={pos.y + 5} className="map-pin-no num">

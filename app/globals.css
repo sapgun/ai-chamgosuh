@@ -39,6 +39,11 @@
   --shadow-btn: 3px 3px 0 var(--ink);
   --shadow-press-ghost: 3px 3px 0 var(--line-strong);
   --shadow-card: 0 1px 2px rgb(23 20 16 / 0.05), 0 12px 32px rgb(23 20 16 / 0.05);
+  /* 테두리 위계: 이중 괘선 3px double / 섹션 룰 2px / 양식 테두리 1.5px ink /
+     구조 헤어라인 1px line / 레드펜 룰 3px accent. 새 테두리는 이 안에서만. */
+  --bw-form: 1.5px;
+  /* 종이 질감: SVG 노이즈 타일. 아주 옅게(0.045) 깔아 인쇄물 느낌만 낸다. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
 }
 
 * { box-sizing: border-box; }
@@ -47,6 +52,8 @@ body {
   margin: 0;
   overflow-x: clip;
   background: var(--paper);
+  background-image: var(--grain);
+  overscroll-behavior-y: contain;
   color: var(--ink);
   font-family: var(--font-body);
   line-height: 1.55;
@@ -57,7 +64,8 @@ a { color: inherit; }
 h1, h2, .serif { font-family: var(--font-serif); overflow-wrap: break-word; min-width: 0; }
 .num { font-variant-numeric: tabular-nums; }
 .mono { font-family: var(--font-mono); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-inner); }
+.reversal-panel :focus-visible { outline-color: var(--hl); }
 
 /* ---- 제호 바: 신문 마스트헤드 ---- */
 .topbar {
@@ -71,7 +79,7 @@ h1, h2, .serif { font-family: var(--font-serif); overflow-wrap: break-word; min-
 .brand { font-family: var(--font-serif); font-weight: 900; font-size: 21px; text-decoration: none; letter-spacing: -0.02em; white-space: nowrap; }
 .brand::after { content: "."; color: var(--accent); }
 .topbar nav { display: flex; gap: 20px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; }
-.topbar nav a { text-decoration: none; color: var(--ink-2); padding: 2px 0; border-bottom: 1px solid transparent; transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out); }
+.topbar nav a { text-decoration: none; color: var(--ink-2); padding: 12px 2px; margin: -12px -2px; border-bottom: 1px solid transparent; transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out); }
 @media (hover: hover) { .topbar nav a:hover { color: var(--ink); border-bottom-color: var(--accent); } }
 
 main { max-width: 920px; margin: 0 auto; padding: 0 20px 88px; }
@@ -95,8 +103,13 @@ main { max-width: 920px; margin: 0 auto; padding: 0 20px 88px; }
 .hero-sub h1 { font-size: clamp(30px, 7vw, 46px); margin-top: 0; }
 .hero-sub .lede { margin-top: 18px; }
 .hero h1 .hl {
-  background: linear-gradient(transparent 62%, var(--hl) 62%, var(--hl) 94%, transparent 94%);
-  padding: 0 1px;
+  background:
+    linear-gradient(100deg, rgb(242 208 107 / 0.55), rgb(242 208 107 / 0.9) 18%, rgb(242 208 107 / 0.75) 82%, rgb(242 208 107 / 0.5)),
+    linear-gradient(transparent 60%, var(--hl) 60%, var(--hl) 95%, transparent 95%);
+  background-size: 100% 36%, 100% 100%;
+  background-position: 0 88%, 0 0;
+  background-repeat: no-repeat;
+  padding: 0 2px;
 }
 .hero-side { margin-top: 22px; }
 .hero p.lede { font-size: 16.5px; line-height: 1.72; color: var(--ink-2); margin: 0; max-width: 560px; }
@@ -165,7 +178,7 @@ main { max-width: 920px; margin: 0 auto; padding: 0 20px 88px; }
   display: flex; align-items: baseline; gap: 14px;
   padding: 13px 2px; text-decoration: none;
   border-bottom: 1px solid var(--line);
-  transition: background-color 150ms var(--ease-out);
+  transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 .ti-item:last-child { border-bottom: none; }
@@ -257,7 +270,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 .cat-card {
   display: block; padding: 17px 2px; text-decoration: none; position: relative;
   border-bottom: 1px solid var(--line);
-  transition: background-color 150ms var(--ease-out);
+  transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) { .cat-card:hover { background: color-mix(in srgb, var(--card) 70%, transparent); } .cat-card:hover .t { color: var(--accent); } }
@@ -272,11 +285,12 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
   display: flex; gap: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none;
   margin: 20px -20px 24px; padding: 4px 20px 7px;
   border-bottom: 1px solid var(--line-strong);
+  overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
 }
 .chips::-webkit-scrollbar { display: none; }
 .chip {
-  flex: none; padding: 10px 14px; border: 1px solid transparent; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  flex: none; min-height: 44px; padding: 10px 14px; border: 1px solid transparent; border-bottom: 2px solid transparent; margin-bottom: -1px;
   background: transparent; font-weight: 600; font-size: 14.5px; cursor: pointer; font-family: inherit; color: var(--ink-3);
   transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out), transform 150ms var(--ease-out);
   -webkit-tap-highlight-color: transparent; white-space: nowrap;
@@ -305,7 +319,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 .bar-row.off .bar-fill { opacity: 0.16; }
 .toggle-btn {
   font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.03em;
-  padding: 6px 12px; border-radius: var(--r-inner); cursor: pointer;
+  min-height: 40px; padding: 8px 14px; border-radius: var(--r-inner); cursor: pointer;
   border: 1px solid var(--ink); background: var(--card); color: var(--ink-2);
   box-shadow: 2px 2px 0 var(--ink);
   transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
@@ -333,7 +347,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 .quiz-opts { display: grid; gap: 12px; }
 .quiz-opt {
   display: flex; align-items: baseline; gap: 16px; text-align: left;
-  padding: 18px 16px; border: 1.5px solid var(--ink); border-radius: var(--r-card);
+  padding: 18px 16px; border: var(--bw-form) solid var(--ink); border-radius: var(--r-card);
   background: var(--card); font-size: 16px; font-weight: 600; cursor: pointer; font-family: inherit; color: var(--ink);
   box-shadow: 4px 4px 0 var(--ink);
   transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out), background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), opacity 150ms var(--ease-out);
@@ -353,7 +367,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 /* 결과 성적표 카드: 처방전과 같은 양식 문법, 3D 플립·틸트 대상 */
 .score-card {
   max-width: 480px; margin: 0 auto; padding: 30px 28px 34px;
-  background: var(--card); border: 1.5px solid var(--ink); border-radius: var(--r-card);
+  background: var(--card); border: var(--bw-form) solid var(--ink); border-radius: var(--r-card);
   box-shadow: 7px 7px 0 var(--paper-2);
   transform-style: preserve-3d; will-change: transform;
 }
@@ -378,7 +392,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 .reversal .sec-index { padding-top: 18px; border-top: 3px double var(--ink); }
 .source-switches { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 16px; }
 .switch-btn {
-  display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px 9px 10px;
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 9px 14px 9px 10px;
   border-radius: var(--r-inner); border: 1px solid var(--ink); background: var(--ink);
   font-weight: 700; font-size: 14px; cursor: pointer; font-family: inherit; color: var(--paper);
   box-shadow: 3px 3px 0 var(--line-strong);
@@ -402,9 +416,9 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 .switch-btn.off .switch-thumb { transform: translateX(0); background: var(--card); }
 
 .reversal-panel {
-  background: var(--panel); color: var(--panel-ink);
+  background: var(--panel); background-image: var(--grain); color: var(--panel-ink);
   border-radius: var(--r-panel); padding: 8px 22px;
-  box-shadow: 0 20px 48px rgb(23 20 16 / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(243 236 220 / 0.09), 0 20px 48px rgb(23 20 16 / 0.2);
 }
 .reversal-list { position: relative; }
 .reversal-row {
@@ -437,7 +451,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 .reversal-val small { display: block; font-family: var(--font-mono); color: #f0a3a3; font-size: 11px; font-weight: 600; margin-top: 1px; }
 
 /* ---- 처방 카드: 처방전 양식 ---- */
-.rx-card { border: 1.5px solid var(--ink); border-radius: var(--r-card); box-shadow: 7px 7px 0 var(--paper-2); padding: 26px; }
+.rx-card { border: var(--bw-form) solid var(--ink); border-radius: var(--r-card); box-shadow: 7px 7px 0 var(--paper-2); padding: 26px; }
 .rx-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 3px double var(--ink); padding-bottom: 16px; }
 .rx-title { font-family: var(--font-serif); font-weight: 900; font-size: 22px; letter-spacing: -0.02em; }
 .rx-week { font-family: var(--font-mono); color: var(--ink-3); font-size: 12px; font-weight: 600; letter-spacing: 0.05em; white-space: nowrap; }
@@ -488,7 +502,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 }
 
 /* ---- 소셜 공유 버튼 묶음 ---- */
-.btn.small { padding: 9px 16px; font-size: 13.5px; cursor: pointer; font-family: inherit; }
+.btn.small { min-height: 40px; padding: 9px 16px; font-size: 13.5px; cursor: pointer; font-family: inherit; }
 .share-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 20px; }
 .share-actions.center { justify-content: center; }
 
@@ -562,7 +576,8 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
   position: absolute; transform: translateY(-50%); z-index: 1;
   display: flex; flex-direction: column; gap: 1px;
   background: transparent; border: none; cursor: pointer; font-family: inherit;
-  padding: 4px 0; color: var(--ink); max-width: 30%;
+  min-height: 44px; justify-content: center;
+  padding: 6px 0; color: var(--ink); max-width: 30%;
   transition: color 150ms var(--ease-out), opacity 150ms var(--ease-out);
   -webkit-tap-highlight-color: transparent;
 }
@@ -671,8 +686,12 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 .venn-center {
   font-family: var(--font-serif); font-weight: 900; font-size: 21px; fill: var(--ink);
   letter-spacing: -0.02em;
+  paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round;
 }
-.venn-center-sub { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; fill: var(--ink-2); }
+.venn-center-sub {
+  font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; fill: var(--ink-2);
+  paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round;
+}
 .venn-label { font-family: var(--font-mono); font-size: 9.5px; font-weight: 600; fill: var(--ink-3); }
 .conc-legend .dot { display: inline-block; width: 9px; height: 9px; margin-right: 6px; vertical-align: -1px; }
 .conc-legend .dot.hatch {
@@ -737,11 +756,41 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 .map-pin { fill: var(--card); stroke: var(--ink); stroke-width: 1.8; }
 .map-pin-ring { fill: none; stroke: var(--accent); stroke-width: 2.2; }
 .map-pin-no { font-family: var(--font-mono); font-weight: 600; font-size: 15px; fill: var(--ink); text-anchor: middle; }
-.map-pin-label { font-family: var(--font-body); font-weight: 700; font-size: 14.5px; fill: var(--ink); letter-spacing: -0.01em; }
-.map-pin-sub { font-family: var(--font-mono); font-weight: 600; font-size: 11px; fill: var(--ink-3); }
+.map-pin-label {
+  font-family: var(--font-body); font-weight: 700; font-size: 14.5px; fill: var(--ink); letter-spacing: -0.01em;
+  paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round;
+}
+.map-pin-sub {
+  font-family: var(--font-mono); font-weight: 600; font-size: 11px; fill: var(--ink-3);
+  paint-order: stroke; stroke: var(--paper); stroke-width: 3px; stroke-linejoin: round;
+}
 .region-no {
   display: inline-flex; align-items: center; justify-content: center;
   width: 22px; height: 22px; margin-right: 9px; vertical-align: -3px;
   border: 1.6px solid var(--ink); border-radius: 50%;
   font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+}
+
+/* ---- 마감 폴리싱: 질감·터치감·그려지는 그림 ---- */
+/* 종이 질감은 배경에만. 활자 위에는 얹지 않아 가독성을 지킨다. */
+.card, .rx-card, .score-card, .quiz-opt, .chip.on, .topbar { background-image: var(--grain); }
+.region-card { background-image: var(--grain); }
+
+/* 터치감 공통: 회색 탭 플래시 제거, 더블탭 줌 지연 제거, 도구 요소는 선택 방지 */
+a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.btn, .chip, .switch-btn, .toggle-btn, .quiz-opt, .link-label, .topbar nav a {
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.btn:disabled, .quiz-opt:disabled { transform: none; }
+.text-link { display: inline-block; padding-top: 8px; padding-bottom: 8px; margin-top: -8px; margin-bottom: -8px; }
+.link-label:active { opacity: 0.55; }
+@media (hover: hover) { .link-label:hover .ll-name { color: var(--accent); } }
+
+/* 그림이 그려지는 애니메이션의 기준점 (Motion.tsx GSAP이 제어) */
+.gauge-fill, .vuln-list .vbar > span, .domain-bar > span, .stack-seg { transform-origin: left center; }
+.intel-donut, .intel-venn, .map-pin-g { transform-origin: 50% 50%; }
+.waffle circle { transform-origin: center; transform-box: fill-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ti-item:active, .cat-card:active { transform: none; }
 }
