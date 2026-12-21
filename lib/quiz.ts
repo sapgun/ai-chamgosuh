@@ -36,7 +36,7 @@ export function quizQuestions(): QuizQuestion[] {
 
   const qs: QuizQuestion[] = [
     make(
-      "네이버 AI 브리핑이 브랜드를 추천할 때 가장 많이 베끼는 출처는?",
+      "네이버 AI 브리핑이 브랜드를 추천할 때 가장 많이 인용하는 출처는?",
       `${naver.topType} (${pct(naver.topShare)})`,
       diet.filter((d) => d !== naver).slice(0, 3).map((d) => `${d.topType} (${pct(d.topShare)})`),
       `네이버 AI 브리핑 답변의 ${pct(naver.topShare)}가 포털(네이버 블로그 등)을 인용했습니다. 측정 주 ${WEEK}, 출처: GenRank.com`,
@@ -86,6 +86,6 @@ export function gradeOf(score: number, total: number): string {
   if (r === 1) return "AI 참고서 박사";
   if (r >= 0.8) return "출처 탐정";
   if (r >= 0.6) return "AI 눈치 9단";
-  if (r >= 0.4) return "베끼기 입문자";
+  if (r >= 0.4) return "인용 입문자";
   return "AI한테 속는 중";
 }

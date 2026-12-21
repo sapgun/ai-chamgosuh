@@ -77,7 +77,8 @@ h1, h2, .serif { font-family: var(--font-serif); overflow-wrap: break-word; min-
   border-bottom: 3px double var(--ink);
 }
 .brand { font-family: var(--font-serif); font-weight: 900; font-size: 21px; text-decoration: none; letter-spacing: -0.02em; white-space: nowrap; }
-.brand::after { content: "."; color: var(--accent); }
+.brand-name::after { content: "."; color: var(--accent); }
+.brand-sub { display: block; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.04em; color: var(--ink-2); margin-top: 2px; }
 .topbar nav { display: flex; gap: 20px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; }
 .topbar nav a { text-decoration: none; color: var(--ink-2); padding: 12px 2px; margin: -12px -2px; border-bottom: 1px solid transparent; transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out); }
 @media (hover: hover) { .topbar nav a:hover { color: var(--ink); border-bottom-color: var(--accent); } }
@@ -161,7 +162,7 @@ main { max-width: 920px; margin: 0 auto; padding: 0 20px 88px; }
 .stat .v .vs { font-size: 0.46em; color: var(--accent); margin: 0 5px; font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.06em; }
 .stat .d { font-size: 13px; color: var(--ink-2); margin-top: 5px; line-height: 1.5; }
 
-/* ---- 얻어가는 것 목차: 신문 기사 요약·목차 문법, 알약 카드 금지 ---- */
+/* ---- 이번 호 핵심 목차: 신문 기사 요약·목차 문법, 알약 카드 금지 ---- */
 .takeaway-index { margin-top: 38px; border-top: 3px double var(--ink); }
 .ti-head {
   display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
@@ -364,7 +365,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 .quiz-why { margin-top: 22px; border-left: 3px solid var(--accent); padding: 3px 0 3px 16px; font-size: 15px; line-height: 1.7; color: var(--ink-2); }
 .quiz-why b { color: var(--ink); }
 .score-hero { text-align: center; padding: 44px 0 8px; }
-/* 결과 성적표 카드: 처방전과 같은 양식 문법, 3D 플립·틸트 대상 */
+/* 결과 성적표 카드: 공략 노트와 같은 양식 문법, 3D 플립·틸트 대상 */
 .score-card {
   max-width: 480px; margin: 0 auto; padding: 30px 28px 34px;
   background: var(--card); border: var(--bw-form) solid var(--ink); border-radius: var(--r-card);
@@ -450,7 +451,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 .reversal-val { font-family: var(--font-serif); font-weight: 900; font-size: 17px; text-align: right; flex: none; min-width: 56px; font-variant-numeric: tabular-nums; }
 .reversal-val small { display: block; font-family: var(--font-mono); color: #f0a3a3; font-size: 11px; font-weight: 600; margin-top: 1px; }
 
-/* ---- 처방 카드: 처방전 양식 ---- */
+/* ---- 공략 노트 카드: 공략 노트 양식 ---- */
 .rx-card { border: var(--bw-form) solid var(--ink); border-radius: var(--r-card); box-shadow: 7px 7px 0 var(--paper-2); padding: 26px; }
 .rx-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 3px double var(--ink); padding-bottom: 16px; }
 .rx-title { font-family: var(--font-serif); font-weight: 900; font-size: 22px; letter-spacing: -0.02em; }
@@ -619,7 +620,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 }
 .cat-intel b { color: var(--accent); font-weight: 700; }
 
-/* 처방전 편집국 메모 한 줄 */
+/* 공략 노트 편집국 메모 한 줄 */
 .rx-intel {
   border-left: 3px solid var(--accent); padding: 2px 0 2px 14px; margin: 20px 0 0;
   font-size: 14.5px; line-height: 1.7; color: var(--ink); font-variant-numeric: tabular-nums;
@@ -796,7 +797,7 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
 }
 
 /* 실제 모바일 브라우저: 주소창·하단 바와 기기 글꼴 배율까지 감안해
-   메타 행은 한 줄로 고정하고, 얻어가는 것 목차가 첫 화면에 들어오게 압축한다. */
+   메타 행은 한 줄로 고정하고, 이번 호 핵심 목차가 첫 화면에 들어오게 압축한다. */
 .hero-meta-item { white-space: nowrap; }
 @media (max-width: 640px) {
   .topbar { padding: 10px 16px 8px; }

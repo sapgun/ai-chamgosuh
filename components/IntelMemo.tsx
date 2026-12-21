@@ -2,9 +2,9 @@ import type { CategoryIntel } from "@/lib/data";
 import { fmt, pct } from "@/lib/data";
 
 /**
- * 편집국 메모: 업종 인텔리전스 지표 3종(집중도·AI 겹침·취약도).
- * 그림이 본문, 문장은 캡션. 집중도는 도넛, 겹침은 벤 다이어그램,
- * 취약도는 의존도 게이지로 먼저 보여주고, 계산 방식과 자동 문장은
+ * 편집국 메모: 업종 인텔리전스 지표 3종(집중도·AI 간 공통 출처율·출처 이탈 리스크).
+ * 그림이 본문, 문장은 캡션. 집중도는 도넛, 공통 출처율은 벤 다이어그램,
+ * 출처 이탈 리스크는 의존도 게이지로 먼저 보여주고, 계산 방식과 자동 문장은
  * 아래 캡션으로 내린다. 수치는 전부 스냅샷 실측 계산값이다.
  */
 
@@ -72,7 +72,7 @@ function ConcentrationDonut({ intel }: { intel: CategoryIntel }) {
   );
 }
 
-/** 자카드 겹침 j를 같은 크기 원 두 개의 거리로 바꾼다 (면적 비율이 실제 겹침과 같게). */
+/** 자카드 공통 출처율 j를 같은 크기 원 두 개의 거리로 바꾼다 (면적 비율이 실제 공통 출처율과 같게). */
 function vennDistance(j: number): number {
   const target = Math.min(0.85, Math.max(0.002, j));
   let lo = 0;
@@ -98,7 +98,7 @@ function OverlapVenn({ intel }: { intel: CategoryIntel }) {
       className="intel-venn"
       viewBox="0 0 168 104"
       role="img"
-      aria-label={`AI 6곳 출처 겹침 평균 ${pct(a.avgOverlap)}`}
+      aria-label={`AI 간 공통 출처율 평균 ${pct(a.avgOverlap)}`}
     >
       <circle cx={cx1} cy="46" r={r} className="venn-a" />
       <circle cx={cx2} cy="46" r={r} className="venn-b" />
@@ -106,7 +106,7 @@ function OverlapVenn({ intel }: { intel: CategoryIntel }) {
         {pct(a.avgOverlap)}
       </text>
       <text x="84" y="58" textAnchor="middle" className="venn-center-sub">
-        평균 겹침
+        공통 출처율
       </text>
       <text x="2" y="99" textAnchor="start" className="venn-label">
         한 AI 출처
@@ -160,13 +160,13 @@ export default function IntelMemo({
             </span>
           </div>
           <p className="fig-caption">
-            읽는 법: 도넛 한 바퀴가 배후 연결 전체, 붉은 칸부터가 상위 출처입니다. 최근 4주
+            읽는 법: 도넛 한 바퀴가 출처-브랜드 연결 전체, 붉은 칸부터가 상위 출처입니다. 최근 4주
             연결 {fmt(c.totalLinks)}건, 수집된 출처 {c.domainCount}곳 기준(GenRank.com 제외).
           </p>
         </div>
 
         <div className="intel-metric">
-          <div className="k">AI 출처 겹침</div>
+          <div className="k">AI 간 공통 출처율</div>
           <div className="intel-fig">
             <OverlapVenn intel={intel} />
           </div>
@@ -190,7 +190,7 @@ export default function IntelMemo({
         </div>
 
         <div className="intel-metric">
-          <div className="k">브랜드 취약도</div>
+          <div className="k">출처 이탈 리스크</div>
           <div className="intel-fig gauge-fig">
             {v ? (
               <>
@@ -201,14 +201,14 @@ export default function IntelMemo({
                 <div
                   className="gauge-bar"
                   role="img"
-                  aria-label={`${v.name} 지지량 중 ${v.topDomain} 의존도 ${pct(v.dependence)}`}
+                  aria-label={`${v.name} 인용 출처 수 중 ${v.topDomain} 의존도 ${pct(v.dependence)}`}
                 >
                   <span className="gauge-fill" style={{ width: `${v.dependence * 100}%` }} />
                   <span className="gauge-tick" style={{ left: "50%" }} />
                 </div>
                 <div className="gauge-scale num">
                   <span>0</span>
-                  <span>지지량의 절반</span>
+                  <span>절반</span>
                   <span>100%</span>
                 </div>
                 <ul className="vuln-list num">
@@ -229,7 +229,7 @@ export default function IntelMemo({
           </div>
           {v && (
             <p className="fig-caption">
-              읽는 법: 붉은 칸만큼이 {v.name} 지지량 중 {v.topDomain} 하나에 기댄 몫입니다.
+              읽는 법: 붉은 칸만큼이 {v.name} 인용 출처 수 중 {v.topDomain} 하나에 기댄 몫입니다.
               상위 10개 브랜드 중 최고치, 최근 4주 연결 기준.
             </p>
           )}

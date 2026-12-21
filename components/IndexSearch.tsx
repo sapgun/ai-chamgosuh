@@ -63,14 +63,14 @@ export default function IndexSearch({
         <span className="sec-index">08 · 색인</span>참고서 색인에서 찾아보기
       </h2>
       <p className="takeaway">
-        <span className="tk">얻는 것</span>
+        <span className="tk">핵심</span>
         우리 도메인이나 브랜드가 AI의 참고서에 등재됐는지, 등재됐다면 어느 업종에서 어느 AI가
         인용하는지 확인합니다.
       </p>
       <p className="sub">
         책 맨 뒤 색인처럼 찾아봅니다. 사이트 주소나 브랜드명을 넣으면 이번 주 측정에서 AI
-        답변 출처로 인용됐는지 대조합니다. 점수는 매기지 않습니다. 등재 여부와 인용 기록만
-        보여줍니다.
+        답변 출처로 인용됐는지 대조합니다. 임의의 점수는 매기지 않습니다. 우리 브랜드와 경쟁사가 어느 출처에 등재되고, 어떤 AI에 몇 번
+        인용됐는지 원기록만 보여줍니다.
       </p>
 
       <form
@@ -151,7 +151,7 @@ export default function IndexSearch({
                 <p className="index-note">
                   색인 수록 범위: 업종 10개 인용 도메인 {data.domainCount}곳, 브랜드{" "}
                   {data.brandCount}개, 전체 출처 상위 50곳 (측정 주 {data.week} · 출처:
-                  GenRank.com). 미등재는 나쁘다는 판정이 아니라, 아직 AI가 베끼는 목록에 없다는
+                  GenRank.com). 미등재는 나쁘다는 판정이 아니라, 아직 AI가 인용하는 목록에 없다는
                   기록입니다.
                 </p>
                 <div className="index-fallback">
@@ -190,10 +190,10 @@ export default function IndexSearch({
                         </ol>
                         <div className="index-actions">
                           <Link className="text-link" href={`/prescription?cat=${c.key}`}>
-                            {c.label} 처방전 보기 →
+                            {c.label} 공략 노트 보기 →
                           </Link>
                           <Link className="text-link" href={`/explore?cat=${c.key}`}>
-                            출처 연결 까보기 →
+                            출처 연결 들여다보기 →
                           </Link>
                         </div>
                       </div>
@@ -277,7 +277,7 @@ function DomainEntry({
       )}
       {aiRows.length > 0 && (
         <div className="index-ai">
-          <div className="index-subhead">어느 AI가 베끼나 (10개 업종 합산)</div>
+          <div className="index-subhead">어느 AI가 인용하나 (10개 업종 합산)</div>
           {aiRows.map(([name, v]) => (
             <div className="index-ai-row" key={name}>
               <span className="index-ai-name">{name}</span>
@@ -291,7 +291,7 @@ function DomainEntry({
       )}
       {e.linkedBrands.length > 0 && (
         <div className="index-linked">
-          <div className="index-subhead">이 출처가 떠받치는 브랜드 (최근 4주 인용 연결)</div>
+          <div className="index-subhead">이 출처와 연결된 브랜드 (최근 4주 인용 연결)</div>
           <div className="index-suggest">
             {e.linkedBrands.map((b) => (
               <button
@@ -344,11 +344,11 @@ function BrandEntry({
       <div className="index-name">{e.name}</div>
       <p className="index-lede">
         {e.catLabel} 업종 GenRank 공식 순위 <b>{e.rank}위</b>입니다. 최근 4주 인용 연결{" "}
-        {e.support}건이 이 브랜드를 떠받칩니다. 아래 출처들이 그 배후입니다.
+        {e.support}건이 이 브랜드와 연결돼 있습니다. 아래 출처들이 그 근거입니다.
       </p>
       {e.topSources.length > 0 && (
         <div className="index-ai">
-          <div className="index-subhead">떠받치는 출처 (최근 4주 인용 연결)</div>
+          <div className="index-subhead">연결된 출처 (최근 4주 인용 연결)</div>
           {e.topSources.map((s) => (
             <div className="index-ai-row" key={s.domain}>
               <button className="index-ai-name index-inline-link" onClick={() => onPick(s.domain)}>
@@ -386,10 +386,10 @@ function BrandEntry({
       )}
       <div className="index-actions">
         <Link className="text-link" href={`/explore?cat=${e.catKey}`}>
-          {e.catLabel} 출처 연결 까보기 →
+          {e.catLabel} 출처 연결 들여다보기 →
         </Link>
         <Link className="text-link" href={`/prescription?cat=${e.catKey}`}>
-          {e.catLabel} 처방전 보기 →
+          {e.catLabel} 공략 노트 보기 →
         </Link>
       </div>
       {result.others.length > 0 && (

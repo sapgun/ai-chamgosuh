@@ -39,7 +39,7 @@ export default function Explore({
       return next;
     });
 
-  // 브랜드별 출처 지지량: graph links의 answers 합. 출처를 끄면 그만큼 빠진다.
+  // 브랜드별 출처 인용 출처 수: graph links의 answers 합. 출처를 끄면 그만큼 빠진다.
   const shake = useMemo(() => {
     const nameOf = new Map(cat.entities.map((e) => [e.id, e]));
     const total = new Map<string, number>();
@@ -74,7 +74,7 @@ export default function Explore({
   return (
     <>
       <div className="hero hero-sub">
-        <h1>누가 이 업종의 AI 추천을 떠받치나</h1>
+        <h1>어떤 출처가 이 업종의 AI 추천을 만들었나</h1>
         <p className="lede">
           업종을 고르고 출처를 하나씩 꺼보세요. 그 출처가 사라지면 어떤 브랜드의 AI 추천이
           흔들리는지 바로 계산됩니다.
@@ -93,9 +93,9 @@ export default function Explore({
         <section className="block" style={{ marginTop: 16 }}>
           <h2>{cat.label} 인텔리전스</h2>
           <p className="takeaway">
-            <span className="tk">얻는 것</span>
-            이 업종 AI 추천이 소수 출처에 얼마나 몰렸는지, AI끼리 얼마나 다르게 베끼는지,
-            어떤 브랜드가 취약한지 수치로 봅니다.
+            <span className="tk">핵심</span>
+            이 업종 AI 추천이 소수 출처에 얼마나 몰렸는지, AI끼리 얼마나 다른 출처를 참고하는지,
+            어떤 브랜드의 출처 이탈 리스크가 큰지 수치로 봅니다.
           </p>
           <IntelMemo intel={intel} week={week} />
           <ShareButtons
@@ -112,10 +112,10 @@ export default function Explore({
       )}
 
       <section className="block">
-        <h2>출처가 브랜드를 떠받치는 연결</h2>
+        <h2>출처와 브랜드의 연결</h2>
         <p className="takeaway">
-          <span className="tk">얻는 것</span>
-          어떤 출처가 어떤 브랜드를 떠받치는지 연결선으로 봅니다. 굵은 선일수록 그 브랜드가
+          <span className="tk">핵심</span>
+          어떤 출처가 어떤 브랜드와 연결됐는지 연결선으로 봅니다. 굵은 선일수록 그 브랜드가
           그 출처에 기대고 있습니다.
         </p>
         <p className="sub">
@@ -131,9 +131,9 @@ export default function Explore({
       </section>
 
       <section className="block">
-        <h2>{cat.nameKo}, AI가 베끼는 출처</h2>
+        <h2>{cat.nameKo}, AI가 참고하는 출처</h2>
         <p className="takeaway">
-          <span className="tk">얻는 것</span>
+          <span className="tk">핵심</span>
           이 업종에서 AI가 실제로 인용하는 출처 순위와, 하나를 꺼보면 무슨 일이 생기는지 봅니다.
         </p>
         <p className="sub">
@@ -176,10 +176,10 @@ export default function Explore({
       </section>
 
       <section className="block">
-        <h2>{off.size ? "출처를 끄면 흔들리는 브랜드" : "브랜드를 떠받치는 출처 지지량"}</h2>
+        <h2>{off.size ? "출처를 끄면 흔들리는 브랜드" : "브랜드별 인용 출처 수"}</h2>
         <p className="takeaway">
-          <span className="tk">얻는 것</span>
-          어떤 브랜드가 어느 출처에 기대고 있는지, 지지량 숫자로 확인합니다.
+          <span className="tk">핵심</span>
+          어떤 브랜드가 어느 출처에 기대고 있는지, 인용 출처 수로 확인합니다.
         </p>
         <p className="sub">
           {off.size
@@ -195,7 +195,7 @@ export default function Explore({
                 <tr>
                   <th>브랜드</th>
                   <th>AI 순위</th>
-                  <th>지지량</th>
+                  <th>인용 출처 수</th>
                   {off.size > 0 && <th>변화</th>}
                 </tr>
               </thead>
@@ -213,7 +213,7 @@ export default function Explore({
                     {off.size > 0 && (
                       <td>
                         {r.dropRate >= 0.3 ? (
-                          <span className="drop-badge">지지량 -{pct(r.dropRate)}</span>
+                          <span className="drop-badge">인용 출처 수 -{pct(r.dropRate)}</span>
                         ) : r.afterPos < r.beforePos ? (
                           <span className="delta-up">▲ {r.beforePos - r.afterPos}</span>
                         ) : r.afterPos > r.beforePos ? (
@@ -232,16 +232,16 @@ export default function Explore({
         <p className="source-note">
           최근 4주 연결 데이터 · 출처:{" "}
           <a href="https://www.genrank.com" target="_blank" rel="noreferrer">GenRank.com</a>.
-          지지량은 인용 연결 횟수이며 실제 순위 변동을 보장하지 않습니다.
+          인용 출처 수는 인용 연결 횟수이며 실제 순위 변동을 보장하지 않습니다.
         </p>
       </section>
 
       {topPages.length > 0 && (
         <section className="block">
-          <h2>AI가 실제로 베낀 페이지</h2>
+          <h2>AI가 실제로 인용한 페이지</h2>
           <p className="takeaway">
-            <span className="tk">얻는 것</span>
-            AI가 실제로 베낀 페이지 원문입니다. 어떤 글이 인용되는지 눈으로 봅니다.
+            <span className="tk">핵심</span>
+            AI가 실제로 인용한 페이지 원문입니다. 어떤 글이 인용되는지 눈으로 봅니다.
           </p>
           <p className="sub">이번 주 {cat.label} 답변에 인용된 대표 페이지입니다.</p>
           <div>

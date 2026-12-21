@@ -77,7 +77,7 @@ export default function Quiz({ questions, week }: { questions: QuizQuestion[]; w
   };
 
   const shareNative = async () => {
-    const text = `AI 출처 퀴즈 ${score}/${questions.length}점, 등급 "${gradeOf(score, questions.length)}". AI는 어디서 베껴서 추천할까?`;
+    const text = `AI 출처 퀴즈 ${score}/${questions.length}점, 등급 "${gradeOf(score, questions.length)}". AI는 뭘 보고 우리 브랜드를 추천할까?`;
     if (navigator.share) {
       try {
         await navigator.share({ title: "AI의 참고서 퀴즈", text, url: shareUrl() });
@@ -103,7 +103,7 @@ export default function Quiz({ questions, week }: { questions: QuizQuestion[]; w
     ctx.font = "800 72px sans-serif";
     ctx.fillText(gradeOf(score, questions.length), W / 2, 720);
     ctx.fillStyle = "#57534e"; ctx.font = "500 42px sans-serif";
-    ctx.fillText("AI는 어디서 베껴서 추천할까?", W / 2, 850);
+    ctx.fillText("AI는 뭘 보고 우리 브랜드를 추천할까?", W / 2, 850);
     ctx.font = "500 36px sans-serif";
     ctx.fillText(`측정 주 ${week} · 출처: GenRank.com`, W / 2, 1180);
     const a = document.createElement("a");
@@ -131,7 +131,7 @@ export default function Quiz({ questions, week }: { questions: QuizQuestion[]; w
           </div>
           <div className="grade">{gradeOf(score, questions.length)}</div>
           <p className="score-note">
-            AI 추천의 배후에는 참고서가 있습니다. 우리 업종은 누가 떠받치는지 확인해보세요.
+            AI 추천 뒤에는 참고서가 있습니다. 우리 업종 순위를 만든 출처를 확인해보세요.
           </p>
         </div>
         <div className="share-row">
@@ -139,7 +139,7 @@ export default function Quiz({ questions, week }: { questions: QuizQuestion[]; w
           <a
             className="btn ghost"
             href={`https://x.com/intent/post?text=${encodeURIComponent(
-              `AI 출처 퀴즈 ${score}/${questions.length}점, 등급 "${gradeOf(score, questions.length)}". AI는 어디서 베껴서 추천할까?`
+              `AI 출처 퀴즈 ${score}/${questions.length}점, 등급 "${gradeOf(score, questions.length)}". AI는 뭘 보고 우리 브랜드를 추천할까?`
             )}&url=${encodeURIComponent(
               `https://ai-chamgosuh.vercel.app/quiz?score=${score}&total=${questions.length}`
             )}`}
@@ -171,8 +171,8 @@ export default function Quiz({ questions, week }: { questions: QuizQuestion[]; w
       <div className="hero hero-sub" style={{ paddingBottom: 0 }}>
         <h1>AI는 어디서 베꼈을까?</h1>
         <p className="takeaway" style={{ marginTop: 16 }}>
-          <span className="tk">얻는 것</span>
-          30초면 AI가 어디서 베끼는지 감이 잡힙니다. 결과 성적표는 카드로 공유할 수 있습니다.
+          <span className="tk">핵심</span>
+          30초면 AI가 뭘 보고 추천하는지 감이 잡힙니다. 결과 성적표는 카드로 공유할 수 있습니다.
         </p>
       </div>
       <div className="quiz-progress">

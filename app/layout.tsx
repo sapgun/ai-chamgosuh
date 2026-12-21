@@ -5,19 +5,19 @@ import { WEEK } from "@/lib/data";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ai-chamgosuh.vercel.app"),
-  title: "AI의 참고서 — AI는 어디서 베껴서 추천할까",
+  title: "AI의 참고서 : 브랜드 추천 출처 추적보 — AI는 뭘 보고 우리 브랜드를 추천할까",
   description:
     "ChatGPT, Claude, Gemini, 네이버 AI 등 6개 AI가 브랜드를 추천할 때 실제로 인용하는 출처를 GenRank.com 데이터로 역추적합니다.",
   openGraph: {
-    title: "AI의 참고서 — AI는 어디서 베껴서 추천할까",
-    description: "6개 AI의 인용 출처를 까보는 서비스. 출처: GenRank.com",
+    title: "AI의 참고서 : 브랜드 추천 출처 추적보 — AI는 뭘 보고 우리 브랜드를 추천할까",
+    description: "6개 AI가 브랜드를 추천할 때 인용한 출처를 추적하는 브랜드 추천 출처 추적보. 출처: GenRank.com",
     type: "website",
     images: [{ url: "/api/og?type=home", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI의 참고서 — AI는 어디서 베껴서 추천할까",
-    description: "6개 AI의 인용 출처를 까보는 서비스. 출처: GenRank.com",
+    title: "AI의 참고서 : 브랜드 추천 출처 추적보 — AI는 뭘 보고 우리 브랜드를 추천할까",
+    description: "6개 AI가 브랜드를 추천할 때 인용한 출처를 추적하는 브랜드 추천 출처 추적보. 출처: GenRank.com",
     images: ["/api/og?type=home"],
   },
 };
@@ -42,11 +42,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <header className="topbar">
-          <Link href="/" className="brand">
-            AI의 참고서
+          <Link href="/" className="brand" aria-label="AI의 참고서 : 브랜드 추천 출처 추적보">
+            <span className="brand-name">AI의 참고서</span>
+            <span className="brand-sub">브랜드 추천 출처 추적보</span>
           </Link>
           <nav>
-            <Link href="/prescription">처방전</Link>
+            <Link href="/prescription">공략 노트</Link>
             <Link href="/explore">출처 탐색</Link>
             <Link href="/quiz">30초 퀴즈</Link>
           </nav>

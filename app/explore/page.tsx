@@ -44,12 +44,12 @@ export default async function ExplorePage({
       <Motion />
       <Explore cats={cats} intels={categoryIntels()} initialKey={initial} week={WEEK} />
       <section className="block">
-        <h2>이 업종 처방전</h2>
+        <h2>이 업종 공략 노트</h2>
         <p className="takeaway">
-          <span className="tk">얻는 것</span>
-          AI별로 어디에 올려야 추천에 닿는지, 빈틈 출처까지 1장으로 가져갑니다.
+          <span className="tk">핵심</span>
+          AI별로 어디에 올려야 추천에 닿는지, 미진입 핵심 출처까지 1장으로 가져갑니다.
         </p>
-        <p className="sub">AI별 공략 1순위 출처와 빈틈 출처를 1장 카드로 뽑았습니다.</p>
+        <p className="sub">AI별 공략 1순위 출처와 미진입 핵심 출처를 1장 카드로 뽑았습니다.</p>
         <PrescriptionCard items={prescriptions()} week={WEEK} initialKey={initial} />
       </section>
     </>

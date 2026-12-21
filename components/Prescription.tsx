@@ -5,7 +5,7 @@ import type { Prescription } from "@/lib/data";
 import ShareButtons from "@/components/ShareButtons";
 
 /**
- * 업종별 처방 카드: AI별 공략 1순위 출처 + 빈틈 출처.
+ * 업종별 공략 노트 카드: AI별 공략 1순위 출처 + 미진입 핵심 출처.
  * 산출 로직과 근거 수치는 lib/data.ts prescription() 참고.
  */
 export default function PrescriptionCard({
@@ -25,13 +25,13 @@ export default function PrescriptionCard({
   const ogUrl = `/api/og?type=prescription&cat=${item.key}`;
   const topRow = item.rows.find((r) => r.domain);
   const shareText = topRow
-    ? `${item.label}에서 ${topRow.ai}가 가장 많이 인용하는 출처는 ${topRow.domain}입니다. AI별 공략 처방전, AI의 참고서.`
-    : `${item.label} AI 출처 처방전, AI의 참고서.`;
+    ? `${item.label}에서 ${topRow.ai}가 가장 많이 인용하는 출처는 ${topRow.domain}입니다. AI별 공략 공략 노트, AI의 참고서.`
+    : `${item.label} AI 출처 공략 노트, AI의 참고서.`;
 
   return (
     <div>
       {showPicker && (
-        <div className="chips" role="tablist" aria-label="처방 업종 선택">
+        <div className="chips" role="tablist" aria-label="공략 노트 업종 선택">
           {items.map((i) => (
             <button key={i.key} className={`chip ${i.key === key ? "on" : ""}`} onClick={() => setKey(i.key)}>
               {i.label}
@@ -41,7 +41,7 @@ export default function PrescriptionCard({
       )}
       <div className="card rx-card">
         <div className="rx-head">
-          <span className="rx-title">{item.label} AI 출처 처방전</span>
+          <span className="rx-title">{item.label} AI 출처 공략 노트</span>
           <span className="rx-week num">{week} 주</span>
         </div>
         <ul className="rx-list">
@@ -54,7 +54,7 @@ export default function PrescriptionCard({
           ))}
           {item.gap && (
             <li className="rx-gap">
-              <span className="rx-ai">빈틈 출처</span>
+              <span className="rx-ai">미진입 핵심 출처 · 경쟁사만 올라간 출처</span>
               <span className="rx-domain">{item.gap.domain}</span>
               <span className="rx-note">{item.gap.note}</span>
             </li>
@@ -66,7 +66,7 @@ export default function PrescriptionCard({
             text={shareText}
             url={shareUrl}
             cardUrl={ogUrl}
-            cardName={`처방전-${item.label}-${week}.png`}
+            cardName={`공략노트-${item.label}-${week}.png`}
           />
         </div>
         <p className="source-note" style={{ marginBottom: 0 }}>

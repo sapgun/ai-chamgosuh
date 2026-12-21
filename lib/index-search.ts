@@ -22,7 +22,7 @@ export type IndexDomain = {
   overallResponses: number | null;
   overallQuestions: number | null;
   hits: IndexDomainHit[];
-  /** 최근 4주 graph links에서 이 출처가 떠받치는 브랜드 상위 */
+  /** 최근 4주 graph links에서 이 출처와 연결된 브랜드 상위 */
   linkedBrands: { catLabel: string; name: string; answers: number }[];
 };
 
@@ -32,7 +32,7 @@ export type IndexBrand = {
   catLabel: string;
   /** GenRank 공식 순위 (업종 내) */
   rank: number;
-  /** 최근 4주 인용 연결 합 (지지량 추정치) */
+  /** 최근 4주 인용 연결 합 (인용 출처 수 추정치) */
   support: number;
   topSources: { domain: string; answers: number }[];
   /** matrix에 있으면 AI별 언급 횟수 (최근 4주) */
@@ -135,7 +135,7 @@ export function indexHeadline(data: IndexData, raw: string): string {
     }
     case "brand": {
       const e = r.entry;
-      return `${e.name}, ${e.catLabel} 업종 GenRank 순위 ${e.rank}위. 최근 4주 인용 연결 ${e.support}건이 이 브랜드를 떠받칩니다.`;
+      return `${e.name}, ${e.catLabel} 업종 GenRank 순위 ${e.rank}위. 최근 4주 인용 연결 ${e.support}건이 이 브랜드와 연결돼 있습니다.`;
     }
     case "suggestions":
       return `"${r.query}"와 가까운 색인 항목이 있습니다. AI의 참고서에서 찾아보세요.`;

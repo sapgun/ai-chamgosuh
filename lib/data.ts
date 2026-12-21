@@ -178,7 +178,7 @@ export const pct = (x: number, digits = 0) => `${(x * 100).toFixed(digits)}%`;
 export type ReversalSource = {
   id: string;
   label: string;
-  /** entityId -> 이 출처를 끄면 빠지는 지지량 */
+  /** entityId -> 이 출처를 끄면 빠지는 인용 출처 수 */
   cuts: Record<string, number>;
   totalCut: number;
 };
@@ -196,9 +196,9 @@ const SOURCE_GROUPS: { id: string; label: string; domains: string[] }[] = [
 ];
 
 /**
- * 업종별 브랜드 지지량(최근 4주 graph links 인용 연결 합)과
+ * 업종별 브랜드 인용 출처 수(최근 4주 graph links 인용 연결 합)과
  * 주요 출처를 껐을 때 빠지는 양. 화면에서 순위 역전을 애니메이션한다.
- * 지지량 순위는 GenRank 공식 순위가 아니라 인용 연결 기준 추정치다.
+ * 인용 출처 수 순위는 GenRank 공식 순위가 아니라 인용 연결 기준 추정치다.
  */
 export function reversalData(): ReversalCategory[] {
   return categories().map((cat) => {
@@ -243,7 +243,7 @@ export function reversalData(): ReversalCategory[] {
   });
 }
 
-/* ---------- 업종별 처방 카드 ---------- */
+/* ---------- 업종별 공략 노트 카드 ---------- */
 
 export type PrescriptionRow = {
   ai: string;
@@ -257,7 +257,7 @@ export type Prescription = {
   label: string;
   rows: PrescriptionRow[];
   gap: { domain: string; responses: number; models: number; note: string } | null;
-  /** 편집국 메모 한 줄: 집중도·AI 겹침 (categoryIntel에서 산출) */
+  /** 편집국 메모 한 줄: 집중도·AI 간 공통 출처율 (categoryIntel에서 산출) */
   intelNote: string;
   concentrationTop3: number;
   agreementAvg: number;
@@ -266,9 +266,9 @@ export type Prescription = {
 const PRESCRIPTION_AIS = ["ChatGPT", "네이버 AI 브리핑", "Gemini"];
 
 /**
- * 처방 산출: 이번 주 citations의 AI별 인용(by_model)에서
+ * 공략 노트 산출: 이번 주 citations의 AI별 인용(by_model)에서
  * 각 AI가 가장 많이 인용한 도메인을 공략 1순위로 뽑는다.
- * 빈틈은 인용 상위권인데 인용하는 AI가 2곳 이하인 도메인.
+ * 미진입 핵심 출처는 인용 상위권인데 인용하는 AI가 2곳 이하인 도메인.
  * 표본이 작은 업종은 답변 수를 그대로 병기해 과장을 막는다.
  */
 export function prescription(cat: CategoryData): Prescription {
@@ -310,7 +310,7 @@ export function prescription(cat: CategoryData): Prescription {
     key: cat.key,
     label: cat.label,
     rows,
-    intelNote: `편집국 메모: 이 업종 배후 연결의 ${pct(intel.concentration.top3Share)}는 상위 3개 출처가 차지하고, AI 6곳 출처 겹침은 평균 ${pct(intel.agreement.avgOverlap)}뿐입니다. 한 곳에만 올려서는 닿지 않습니다.`,
+    intelNote: `편집국 메모: 이 업종 출처-브랜드 연결의 ${pct(intel.concentration.top3Share)}는 상위 3개 출처가 차지하고, AI 간 공통 출처율은 평균 ${pct(intel.agreement.avgOverlap)}뿐입니다. 한 곳에만 올려서는 닿지 않습니다.`,
     concentrationTop3: intel.concentration.top3Share,
     agreementAvg: intel.agreement.avgOverlap,
     gap: gapDomain
@@ -328,7 +328,7 @@ export function prescriptions(): Prescription[] {
   return categories().map(prescription);
 }
 
-/* ---------- 업종 인텔리전스: 집중도 · AI 겹침 · 브랜드 취약도 ---------- */
+/* ---------- 업종 인텔리전스: 집중도 · AI 간 공통 출처율 · 출처 이탈 리스크 ---------- */
 
 export type CategoryIntel = {
   key: string;
@@ -342,7 +342,7 @@ export type CategoryIntel = {
     domainCount: number;
     totalLinks: number;
   };
-  /** AI 간 출처 겹침: 이번 주 citations by_model 도메인 집합의 자카드 평균 */
+  /** AI 간 출처 공통 출처율: 이번 주 citations by_model 도메인 집합의 자카드 평균 */
   agreement: {
     avgOverlap: number;
     minPair: { a: string; b: string; common: number; overlap: number } | null;
@@ -350,7 +350,7 @@ export type CategoryIntel = {
     soloCount: number;
     domainCount: number;
   };
-  /** 브랜드 취약도: 지지량 상위 브랜드의 1위 출처 의존도 */
+  /** 출처 이탈 리스크: 인용 출처 수 상위 브랜드의 1위 출처 의존도 */
   vulnerability: {
     name: string;
     support: number;
@@ -367,8 +367,8 @@ export type CategoryIntel = {
  * 계산 범위(수집된 출처 수, 표본 답변 수)를 함께 반환해 화면에 병기한다.
  * - 집중도: 최근 4주 출처-브랜드 인용 연결(graph links) 중 상위 3개 출처 점유율.
  *   GenRank.com 자체 인용은 제외한다.
- * - 겹침: 이번 주 각 AI가 인용한 도메인 집합끼리의 자카드 유사도 평균.
- * - 취약도: 브랜드 지지량 중 1위 출처가 차지하는 비율.
+ * - 공통 출처율: 이번 주 각 AI가 인용한 도메인 집합끼리의 자카드 유사도 평균.
+ * - 출처 이탈 리스크: 브랜드 인용 출처 수 중 1위 출처가 차지하는 비율.
  */
 export function categoryIntel(cat: CategoryData): CategoryIntel {
   const answersPerAi = Math.max(
@@ -390,7 +390,7 @@ export function categoryIntel(cat: CategoryData): CategoryIntel {
   }));
   const top3Share = top.reduce((a, t) => a + t.share, 0);
 
-  // AI 간 겹침
+  // AI 간 공통 출처율
   const sets = new Map<string, Set<string>>();
   for (const d of cat.domains) {
     for (const m of d.byModel) {
@@ -424,7 +424,7 @@ export function categoryIntel(cat: CategoryData): CategoryIntel {
     .map((d) => ({ domain: d.domain, models: d.models }));
   const soloCount = cat.domains.filter((d) => d.models === 1).length;
 
-  // 브랜드 취약도
+  // 출처 이탈 리스크
   const nameOf = new Map(cat.entities.map((e) => [e.id, e.name]));
   const support = new Map<string, number>();
   const perBrand = new Map<string, Map<string, number>>();
@@ -454,17 +454,17 @@ export function categoryIntel(cat: CategoryData): CategoryIntel {
   const memo: string[] = [];
   if (top.length === 3) {
     memo.push(
-      `${cat.label} AI 추천의 배후 연결은 상위 3개 출처(${top.map((t) => t.domain).join(", ")})가 ${pct(top3Share)}를 차지합니다. 수집된 출처 ${domTotals.size}곳 중 3곳이 지배하는 구조입니다.`
+      `${cat.label} AI 추천의 출처-브랜드 연결은 상위 3개 출처(${top.map((t) => t.domain).join(", ")})가 ${pct(top3Share)}를 차지합니다. 수집된 출처 ${domTotals.size}곳 중 3곳에 몰린 구조입니다.`
     );
   }
   if (minPair) {
     memo.push(
-      `AI 6곳이 ${cat.label}에서 인용한 출처의 겹침은 평균 ${pct(avgOverlap)}뿐입니다. ${minPair.a}와 ${minPair.b}는 공통 출처가 ${minPair.common}곳${minPair.common === 0 ? "도 없습니다" : "뿐입니다"}. AI마다 참고서가 다릅니다.`
+      `AI 6곳이 ${cat.label}에서 인용한 출처의 AI 간 공통 출처율은 평균 ${pct(avgOverlap)}뿐입니다. ${minPair.common === 0 ? `${minPair.a}와 ${minPair.b}는 겹치는 출처가 단 한 곳도 없습니다.` : `${minPair.a}와 ${minPair.b}의 공통 출처는 ${minPair.common}곳뿐입니다.`} AI마다 참고서가 다릅니다.`
     );
   }
   if (mostVulnerable) {
     memo.push(
-      `${mostVulnerable.name}는 지지량의 ${pct(mostVulnerable.dependence)}를 ${mostVulnerable.topDomain} 하나에 기대고 있어 상위 10개 브랜드 중 가장 취약합니다. 그 출처가 막히면 지지량 ${pct(mostVulnerable.dependence)}가 한 번에 빠집니다.`
+      `${mostVulnerable.name}는 인용 출처 수의 ${pct(mostVulnerable.dependence)}를 ${mostVulnerable.topDomain} 하나에 기대고 있어 상위 10개 브랜드 중 출처 이탈 리스크가 가장 큽니다. 그 출처가 막히면 인용 출처 수의 ${pct(mostVulnerable.dependence)}가 한 번에 빠집니다.`
     );
   }
 
@@ -516,7 +516,7 @@ export function reversalState(key?: string | null, offId?: string | null) {
   )[0];
   const hook =
     faller && faller.afterPos > faller.beforePos
-      ? `${cat.label} 지지량 ${faller.beforePos}위 ${faller.name}, ${source.label}를 끄면 ${faller.afterPos}위로 떨어집니다.`
+      ? `${cat.label} 인용 출처 수 ${faller.beforePos}위 ${faller.name}, ${source.label}를 끄면 ${faller.afterPos}위로 떨어집니다.`
       : `${cat.label} 브랜드 순위는 어떤 출처 위에 서 있을까요?`;
   return { cat, source, faller, hook, rows: withPos };
 }
@@ -599,7 +599,7 @@ export function weeklyDiff(): WeeklyDiff {
  * 색인 조회용 압축 데이터. 스냅샷 전체를 클라이언트에 보내지 않고
  * 도메인 241곳·브랜드 300개의 등재 정보만 추린다.
  * - 도메인: 업종별 citations(이번 주) + 전체 지형(/sources 상위 50) + 연결 브랜드(graph links 최근 4주)
- * - 브랜드: 공식 순위 + 지지량(graph links 합) + 떠받치는 출처 + matrix 언급
+ * - 브랜드: 공식 순위 + 인용 출처 수(graph links 합) + 연결된 출처 + matrix 언급
  */
 export function indexData(): IndexData {
   const cats = categories();

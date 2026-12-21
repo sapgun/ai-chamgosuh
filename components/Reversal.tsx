@@ -11,8 +11,8 @@ const ROW_H = 54;
 
 /**
  * 홈 전면 순위 역전 시뮬레이션.
- * 지지량 = 최근 4주, 출처가 브랜드를 언급한 답변과 함께 인용된 횟수 합(graph links).
- * 출처를 끄면 그 연결만큼 지지량이 빠진다고 가정한 추정치이며,
+ * 인용 출처 수 = 최근 4주, 출처가 브랜드를 언급한 답변과 함께 인용된 횟수 합(graph links).
+ * 출처를 끄면 그 연결만큼 인용 출처 수가 빠진다고 가정한 추정치이며,
  * GenRank 공식 순위가 아니다. 이 계산 방식은 화면에 그대로 적는다.
  */
 export default function Reversal({
@@ -162,7 +162,7 @@ export default function Reversal({
     : null;
   const hook =
     source && faller && faller.afterPos > faller.beforePos
-      ? `${cat.label} 지지량 ${faller.beforePos}위 ${faller.name}, ${source.label}를 끄면 ${faller.afterPos}위로 떨어집니다.`
+      ? `${cat.label} 인용 출처 수 ${faller.beforePos}위 ${faller.name}, ${source.label}를 끄면 ${faller.afterPos}위로 떨어집니다.`
       : `${cat.label} 브랜드 순위는 어떤 출처 위에 서 있을까요? 출처를 꺼보세요.`;
 
   const pick = (k: string) => {
@@ -179,7 +179,7 @@ export default function Reversal({
 
   const sharePath = `/?cat=${key}${offId ? `&off=${encodeURIComponent(offId)}` : ""}#reversal`;
   const shareText = source
-    ? `${hook} AI는 어디서 베껴서 추천할까, AI의 참고서에서 직접 꺼보세요.`
+    ? `${hook} AI는 뭘 보고 우리 브랜드를 추천할까, AI의 참고서에서 직접 꺼보세요.`
     : `${cat.label} AI 추천 순위는 어떤 출처 위에 서 있을까요? AI의 참고서에서 출처를 꺼보세요.`;
 
   return (
@@ -187,13 +187,13 @@ export default function Reversal({
       <span className="sec-index">01 · 순위 역전</span>
       <h2 className="reversal-hook">{hook}</h2>
       <p className="takeaway">
-        <span className="tk">얻는 것</span>
+        <span className="tk">핵심</span>
         우리 업종 1위가 어느 출처 하나에 기대고 있는지, 그 출처가 막히면 누가 떨어지는지
         확인합니다.
       </p>
       <p className="sub">
-        AI 추천 순위의 배후에는 인용 출처가 있습니다. 출처 하나를 끄면 어떤 브랜드가 흔들리는지
-        직접 눌러보세요.
+        특정 매체 하나가 사라지면 순위가 어떻게 뒤집힐까요? 출처 하나를 끄면 어떤 브랜드가
+        흔들리는지 직접 눌러보세요.
       </p>
 
       <div className="chips" role="tablist" aria-label="업종 선택">
@@ -280,7 +280,7 @@ export default function Reversal({
       />
 
       <p className="source-note">
-        지지량 = 최근 4주 출처-브랜드 인용 연결 횟수 합. 출처를 끄면 그 연결만큼 빠진다고 가정한
+        인용 출처 수 = 최근 4주 출처-브랜드 인용 연결 횟수 합. 출처를 끄면 그 연결만큼 빠진다고 가정한
         추정치이며 GenRank 공식 순위와 다를 수 있습니다. 측정 주 {week} · 출처:{" "}
         <a href="https://www.genrank.com" target="_blank" rel="noreferrer">
           GenRank.com

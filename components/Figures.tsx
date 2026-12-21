@@ -38,7 +38,7 @@ export function TakeawayFig({ kind }: { kind: "sources" | "reversal" | "prescrip
       </svg>
     );
   }
-  // 처방전 카드 미니어처: 이중 괘선 헤더 + 행 + 레드펜 도장
+  // 공략 노트 카드 미니어처: 이중 괘선 헤더 + 행 + 레드펜 도장
   return (
     <svg className="ti-fig" viewBox="0 0 72 48" aria-hidden="true">
       <rect x="18" y="4" width="36" height="40" className="fig-card" />

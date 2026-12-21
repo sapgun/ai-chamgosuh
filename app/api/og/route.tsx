@@ -51,7 +51,7 @@ export async function GET(req: Request) {
   const score = Math.max(0, Math.min(10, Number(searchParams.get("score")) || 0));
   const total = Math.max(1, Math.min(10, Number(searchParams.get("total")) || 5));
   const grade = gradeOf(score, total);
-  const text = `AI의 참고서 30초 출처 퀴즈 ${score}/${total} ${grade} AI는 어디서 베껴서 추천할까? 측정 주 ${WEEK} 출처: GenRank.com`;
+  const text = `AI의 참고서 30초 출처 퀴즈 ${score}/${total} ${grade} AI는 뭘 보고 우리 브랜드를 추천할까? 측정 주 ${WEEK} 출처: GenRank.com`;
   const font = await loadKoreanFont(text);
   return new ImageResponse(
     (
@@ -76,7 +76,7 @@ export async function GET(req: Request) {
         </div>
         <div style={{ display: "flex", fontSize: 56, fontWeight: 700 }}>{grade}</div>
         <div style={{ display: "flex", fontSize: 34, color: "#57534e", marginTop: 28 }}>
-          AI는 어디서 베껴서 추천할까?
+          AI는 뭘 보고 우리 브랜드를 추천할까?
         </div>
         <div style={{ display: "flex", fontSize: 28, color: "#57534e", marginTop: 64 }}>
           측정 주 {WEEK} · 출처: GenRank.com
@@ -103,11 +103,11 @@ async function prescriptionCard(catKey: string | null) {
       note: r.note,
     })),
     ...(item.gap
-      ? [{ label: "빈틈 출처", domain: item.gap.domain, note: item.gap.note }]
+      ? [{ label: "미진입 핵심 출처 · 경쟁사만 올라간 출처", domain: item.gap.domain, note: item.gap.note }]
       : []),
   ];
   const text =
-    `AI의 참고서 ${item.label} AI 출처 처방전 측정 주 ${WEEK} 출처: GenRank.com ${item.intelNote} 편집국 메모 상위 3개 출처 집중도 AI 6곳 출처 겹침 평균 한 곳에만 올려서는 닿지 않습니다 ` +
+    `AI의 참고서 ${item.label} AI 출처 공략 노트 측정 주 ${WEEK} 출처: GenRank.com ${item.intelNote} 편집국 메모 상위 3개 출처 집중도 AI 간 공통 출처율 평균 한 곳에만 올려서는 닿지 않습니다 ` +
     lines.map((l) => `${l.label} ${l.domain} ${l.note}`).join(" ");
   const font = await loadKoreanFont(text);
   return new ImageResponse(
@@ -126,7 +126,7 @@ async function prescriptionCard(catKey: string | null) {
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
           <div style={{ display: "flex", fontSize: 42, fontWeight: 900 }}>
-            {item.label} AI 출처 처방전
+            {item.label} AI 출처 공략 노트
           </div>
           <div style={{ display: "flex", color: "#b91c1c", fontSize: 30, fontWeight: 700 }}>
             AI의 참고서
@@ -158,7 +158,7 @@ async function prescriptionCard(catKey: string | null) {
           ))}
         </div>
         <div style={{ display: "flex", color: "#8f1d17", fontSize: 22, marginTop: 14, lineHeight: 1.45 }}>
-          편집국 메모: 상위 3개 출처 집중도 {pct(item.concentrationTop3)}, AI 6곳 출처 겹침 평균{" "}
+          편집국 메모: 상위 3개 출처 집중도 {pct(item.concentrationTop3)}, AI 간 공통 출처율 평균{" "}
           {pct(item.agreementAvg)}. 한 곳에만 올려서는 닿지 않습니다.
         </div>
         <div style={{ display: "flex", color: "#57534e", fontSize: 23, marginTop: 8 }}>
@@ -186,7 +186,7 @@ async function reversalCard(catKey: string | null, offId: string | null) {
   const state = reversalState(catKey, offId);
   if (!state) return homeCard();
   const { cat, source, faller, hook } = state;
-  const text = `AI의 참고서 순위 역전 ${hook} ${source.label} → 측정 주 ${WEEK} 출처: GenRank.com 지지량 최근 4주 인용 연결 기준 추정치`;
+  const text = `AI의 참고서 순위 역전 ${hook} ${source.label} → 측정 주 ${WEEK} 출처: GenRank.com 인용 출처 수 최근 4주 인용 연결 기준 추정치`;
   const font = await loadKoreanFont(text);
   return new ImageResponse(
     (
@@ -236,7 +236,7 @@ async function reversalCard(catKey: string | null, offId: string | null) {
           </div>
         )}
         <div style={{ display: "flex", color: "#a99e86", fontSize: 26, marginTop: "auto" }}>
-          지지량 = 최근 4주 인용 연결 기준 추정치 · 측정 주 {WEEK} · 출처: GenRank.com
+          인용 출처 수 = 최근 4주 인용 연결 기준 추정치 · 측정 주 {WEEK} · 출처: GenRank.com
         </div>
       </div>
     ),
@@ -244,7 +244,7 @@ async function reversalCard(catKey: string | null, offId: string | null) {
   );
 }
 
-/** 업종 인텔리전스 카드: 집중도·겹침·취약도 핵심 수치. */
+/** 업종 인텔리전스 카드: 집중도·공통 출처율·출처 이탈 리스크 핵심 수치. */
 async function intelCard(catKey: string | null) {
   const cats = categories();
   const cat = cats.find((c) => c.key === catKey) ?? cats[0];
@@ -256,14 +256,14 @@ async function intelCard(catKey: string | null) {
       d: `상위 3개 출처 점유율 (${intel.concentration.top.map((t) => t.domain).join(", ")})`,
     },
     {
-      k: "AI 출처 겹침",
+      k: "AI 간 공통 출처율",
       v: pct(intel.agreement.avgOverlap),
       d: intel.agreement.minPair
         ? `${intel.agreement.minPair.a} ↔ ${intel.agreement.minPair.b} 공통 ${intel.agreement.minPair.common}곳`
         : "AI 6곳 평균",
     },
     {
-      k: "브랜드 취약도",
+      k: "출처 이탈 리스크",
       v: intel.mostVulnerable ? pct(intel.mostVulnerable.dependence) : "-",
       d: intel.mostVulnerable
         ? `${intel.mostVulnerable.name}, ${intel.mostVulnerable.topDomain} 의존도`
@@ -341,11 +341,11 @@ async function homeCard() {
     d ? pct(d.shares.find((s) => s.type === "portal")?.share ?? 0) : "-";
   const stats = [
     { k: "이번 주 AI 답변", v: `${fmt(totalAnswers)}건` },
-    { k: "가장 많이 베낀 출처", v: top ? `${top.domain} ${fmt(top.responses)}회` : "-" },
+    { k: "가장 많이 인용된 출처", v: top ? `${top.domain} ${fmt(top.responses)}회` : "-" },
     { k: "포털 인용 비율", v: `네이버 AI ${portal(naver)} VS ChatGPT ${portal(chatgpt)}` },
   ];
   const text =
-    `AI의 참고서 AI는 어디서 베껴서 추천할까 순위가 아니라 순위를 떠받치는 배후를 봅니다 측정 주 ${WEEK} 출처: GenRank.com ` +
+    `AI의 참고서 AI는 뭘 보고 우리 브랜드를 추천할까 순위표 대신 그 순위를 만든 출처 목록을 봅니다 측정 주 ${WEEK} 출처: GenRank.com ` +
     stats.map((s) => `${s.k} ${s.v}`).join(" ");
   const font = await loadKoreanFont(text);
   return new ImageResponse(
@@ -363,13 +363,13 @@ async function homeCard() {
         }}
       >
         <div style={{ display: "flex", color: "#b3261e", fontSize: 30, fontWeight: 700 }}>
-          AI의 참고서 · 주간 측정 {WEEK} 주
+          AI의 참고서 : 브랜드 추천 출처 추적보 · 주간 측정 {WEEK} 주
         </div>
-        <div style={{ display: "flex", fontSize: 84, fontWeight: 900, lineHeight: 1.18, marginTop: 30 }}>
-          AI는 어디서 베껴서 추천할까?
+        <div style={{ display: "flex", fontSize: 76, fontWeight: 900, lineHeight: 1.18, marginTop: 30 }}>
+          AI는 뭘 보고 우리 브랜드를 추천할까?
         </div>
         <div style={{ display: "flex", fontSize: 34, color: "#57534a", marginTop: 22 }}>
-          순위가 아니라, 순위를 떠받치는 배후를 봅니다.
+          순위표 대신, 그 순위를 만든 출처 목록을 봅니다.
         </div>
         <div style={{ display: "flex", gap: 32, marginTop: "auto" }}>
           {stats.map((s) => (
