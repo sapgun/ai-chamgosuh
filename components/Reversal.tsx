@@ -185,7 +185,10 @@ export default function Reversal({
   return (
     <section className="reversal" id="reversal" aria-label="순위 역전 시뮬레이션">
       <span className="sec-index">01 · 순위 역전</span>
-      <h2 className="reversal-hook">{hook}</h2>
+      <div className="hook-wrap">
+        <h2 className="reversal-hook">{hook}</h2>
+        <span className="pen-note" aria-hidden="true">출처를 꺼보세요.</span>
+      </div>
       <p className="takeaway">
         <span className="tk">핵심</span>
         우리 업종 1위가 어느 출처 하나에 기대고 있는지, 그 출처가 막히면 누가 떨어지는지

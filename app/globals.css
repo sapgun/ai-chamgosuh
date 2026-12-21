@@ -1096,3 +1096,67 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   .cat-grid { grid-template-columns: 1fr; }
   .evidence-table { min-width: 520px; }
 }
+
+/* ---- ChatGPT UI/UX 시안 적용 (2026-12-21) ----
+   시안: ~/workspace/goals/genrank-ai/files/chatgpt-ui-mockup.png
+   가져온 것: 마스트헤드 비례(큰 제호+세로 괘선+영문 메타), 히어로 레드펜
+   밑줄, 명조 리드, 잉크 밑줄 텍스트 링크, 숫자 우선 통계, 핵심 목차
+   레드 명조 번호+세로 괘선, 섹션 인덱스 명조, 검은 선택 탭, 역전 여백 메모,
+   괘선 두께 축소. 버린 것: 햄버거 메뉴(내비 링크 유지), 시안 가짜 수치,
+   밝은 역전 패널(검은 지면 서명 유지), 통계 행을 핵심 목차 위로 올리기
+   (모바일 첫 화면에서 목차가 밀려남), 본문 전체 명조(헤드라인 명조·본문 고딕). */
+.topbar { border-top: 1px solid var(--ink); align-items: center; padding: 16px 20px 13px; }
+.brand { display: inline-flex; align-items: center; gap: 16px; }
+.brand-name { font-size: 27px; letter-spacing: -0.03em; line-height: 1.1; }
+.brand-meta { border-left: 1px solid var(--line-strong); padding-left: 16px; }
+.brand-en {
+  font-family: var(--font-serif); font-size: 14.5px; font-weight: 700;
+  letter-spacing: 0; text-transform: none; color: var(--ink); margin-top: 0; line-height: 1.3;
+}
+.brand-sub { margin-top: 2px; }
+.hero h1 .hl {
+  background: linear-gradient(100deg, var(--accent), var(--accent-deep)) 0 97% / 100% 0.075em no-repeat;
+  padding: 0 1px 0.05em;
+}
+.hero p.lede { font-family: var(--font-serif); font-weight: 700; font-size: 17px; line-height: 1.66; }
+.text-link { border-bottom: 1.5px solid var(--ink); }
+.stat-strip { border-top: 1px solid var(--ink); }
+.stat { display: flex; flex-direction: column; }
+.stat .v { order: 1; font-size: clamp(32px, 7vw, 46px); }
+.stat .k { order: 2; margin: 7px 0 0; }
+.stat .d { order: 3; }
+.ti-head-main::before { content: "/ "; color: var(--accent); }
+.ti-head-main::after { content: none; }
+.ti-item { align-items: center; }
+.ti-no {
+  font-family: var(--font-serif); font-weight: 900; font-size: 28px; line-height: 1;
+  width: auto; border-right: 1px solid var(--line-strong); padding-right: 14px;
+  align-self: stretch; display: flex; align-items: center;
+}
+.ti-body b { font-size: 19px; }
+.sec-index {
+  font-family: var(--font-serif); font-weight: 900; font-size: 15px;
+  letter-spacing: -0.01em; color: var(--ink);
+}
+.chip.on { background: var(--ink); color: var(--paper); box-shadow: none; }
+.hook-wrap { display: flex; align-items: flex-start; gap: 18px; }
+.hook-wrap .reversal-hook { flex: 1; min-width: 0; }
+.pen-note {
+  flex: none; margin-top: 10px; transform: rotate(-4deg);
+  font-family: var(--font-serif); font-weight: 900; font-size: 16px; color: var(--accent);
+  border-bottom: 2px solid var(--accent); padding-bottom: 2px; white-space: nowrap;
+}
+.reversal-row .rank { color: var(--cut-a); font-family: var(--font-serif); font-weight: 900; font-size: 16px; }
+.reversal-row .rank.top { color: var(--hl); }
+@media (max-width: 640px) {
+  .topbar { padding: 12px 16px 10px; }
+  .brand { gap: 11px; }
+  .brand-name { font-size: 20px; }
+  .brand-meta { padding-left: 11px; }
+  .brand-en { font-size: 11.5px; }
+  .brand-sub { display: none; }
+  .hero p.lede { font-size: 15.5px; line-height: 1.58; }
+  .ti-no { font-size: 24px; padding-right: 11px; }
+  .ti-body b { font-size: 17.5px; }
+  .pen-note { font-size: 13.5px; margin-top: 6px; }
+}

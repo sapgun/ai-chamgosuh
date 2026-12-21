@@ -50,10 +50,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             aria-label="AI의 참고서 : 브랜드 추천 출처 추적보 (What AI Reads)"
           >
             <span className="brand-name">AI의 참고서</span>
-            <span className="brand-en" lang="en">
-              What AI Reads
+            <span className="brand-meta">
+              <span className="brand-en" lang="en">
+                What AI Reads
+              </span>
+              <span className="brand-sub">브랜드 추천 출처 추적보</span>
             </span>
-            <span className="brand-sub">브랜드 추천 출처 추적보</span>
           </Link>
           <nav>
             <Link href="/prescription">공략 노트</Link>
