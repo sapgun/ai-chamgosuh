@@ -4,10 +4,27 @@ import { WEEK } from "@/lib/data";
 
 export const runtime = "edge";
 
+async function loadKoreanFont(text: string): Promise<ArrayBuffer | null> {
+  try {
+    const css = await fetch(
+      `https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@700;900&text=${encodeURIComponent(text)}`,
+      { headers: { "User-Agent": "Mozilla/5.0" } }
+    ).then((r) => r.text());
+    const url = css.match(/src: url\((https:[^)]+)\)/)?.[1];
+    if (!url) return null;
+    return await fetch(url).then((r) => r.arrayBuffer());
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const score = Math.max(0, Math.min(10, Number(searchParams.get("score")) || 0));
   const total = Math.max(1, Math.min(10, Number(searchParams.get("total")) || 5));
+  const grade = gradeOf(score, total);
+  const text = `AI의 참고서 30초 출처 퀴즈 ${score}/${total} ${grade} AI는 어디서 베껴서 추천할까? 측정 주 ${WEEK} 출처: GenRank.com`;
+  const font = await loadKoreanFont(text);
   return new ImageResponse(
     (
       <div
@@ -20,7 +37,7 @@ export async function GET(req: Request) {
           justifyContent: "center",
           background: "#faf6ee",
           color: "#1c1917",
-          fontFamily: "sans-serif",
+          fontFamily: font ? "Noto Sans KR" : "sans-serif",
         }}
       >
         <div style={{ color: "#b91c1c", fontSize: 34, fontWeight: 700 }}>
@@ -29,7 +46,7 @@ export async function GET(req: Request) {
         <div style={{ fontSize: 190, fontWeight: 900, marginTop: 24 }}>
           {score}/{total}
         </div>
-        <div style={{ fontSize: 56, fontWeight: 800 }}>{gradeOf(score, total)}</div>
+        <div style={{ fontSize: 56, fontWeight: 700 }}>{grade}</div>
         <div style={{ fontSize: 34, color: "#57534e", marginTop: 28 }}>
           AI는 어디서 베껴서 추천할까?
         </div>
@@ -38,6 +55,12 @@ export async function GET(req: Request) {
         </div>
       </div>
     ),
-    { width: 1200, height: 630 }
+    {
+      width: 1200,
+      height: 630,
+      fonts: font
+        ? [{ name: "Noto Sans KR", data: font, weight: 700 as const, style: "normal" as const }]
+        : undefined,
+    }
   );
 }
