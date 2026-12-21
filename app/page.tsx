@@ -1,0 +1,144 @@
+import Link from "next/link";
+import { WEEK, categories, dietRows, fmt, pct, topDomains, TYPE_NAMES, TYPE_COLORS } from "@/lib/data";
+
+export default function Home() {
+  const diet = dietRows();
+  const domains = topDomains(10);
+  const cats = categories();
+  const naver = diet.find((d) => d.name === "네이버 AI 브리핑");
+  const chatgpt = diet.find((d) => d.name === "ChatGPT");
+  const totalAnswers = diet.reduce((a, d) => a + d.answers, 0);
+
+  return (
+    <>
+      <div className="hero">
+        <div className="kicker">AI의 참고서 · {WEEK} 주 측정</div>
+        <h1>
+          AI는 어디서 <span className="hl">베껴서</span>
+          <br />
+          추천할까?
+        </h1>
+        <p className="lede">
+          ChatGPT, Claude, Gemini, 네이버 AI까지 6개 AI가 브랜드를 추천할 때 실제로 인용하는
+          출처를 역추적했습니다. 순위를 매기는 쪽이 아니라, 그 순위의 배후를 보는 서비스입니다.
+        </p>
+        <div className="hero-cta">
+          <Link className="btn" href="/explore">
+            우리 업종 출처 보기
+          </Link>
+          <Link className="btn ghost" href="/quiz">
+            30초 출처 퀴즈
+          </Link>
+        </div>
+        <div className="stat-strip">
+          <div className="stat">
+            <div className="v num">{fmt(totalAnswers)}건</div>
+            <div className="k">이번 주 AI 답변 측정</div>
+          </div>
+          <div className="stat">
+            <div className="v num">{fmt(domains[0]?.responses ?? 0)}회</div>
+            <div className="k">1위 출처 {domains[0]?.domain} 인용</div>
+          </div>
+          <div className="stat">
+            <div className="v num">
+              {naver ? pct(naver.topShare) : "-"} vs {chatgpt ? pct(chatgpt.shares.find((s) => s.type === "portal")?.share ?? 0) : "-"}
+            </div>
+            <div className="k">포털 인용 비율, 네이버 AI 브리핑 vs ChatGPT</div>
+          </div>
+        </div>
+      </div>
+
+      <section className="block">
+        <h2>AI별 편식 성적표</h2>
+        <p className="sub">
+          같은 질문을 받아도 AI마다 베끼는 곳이 다릅니다. 답변 중 각 출처 타입을 인용한 비율입니다.
+        </p>
+        <div className="card">
+          {diet.map((d) => (
+            <div className="diet-row" key={d.modelId}>
+              <div className="diet-head">
+                <span className="ai">{d.name}</span>
+                <span className="verdict">
+                  주로 <b>{d.topType}</b> {pct(d.topShare)} · 출처 인용률 {pct(d.citedRate)}
+                </span>
+              </div>
+              <div className="stack" role="img" aria-label={`${d.name} 출처 타입 비율`}>
+                {d.shares.map((s) => (
+                  <div
+                    key={s.type}
+                    style={{ width: `${Math.min(100, s.share * 100)}%`, background: s.color }}
+                    title={`${s.label} ${pct(s.share, 1)}`}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="legend">
+            {Object.entries(TYPE_NAMES).map(([type, label]) => (
+              <span key={type}>
+                <span className="dot" style={{ background: TYPE_COLORS[type] }} />
+                {label}
+              </span>
+            ))}
+          </div>
+        </div>
+        <p className="source-note">
+          측정 주 {WEEK} · 출처:{" "}
+          <a href="https://www.genrank.com" target="_blank" rel="noreferrer">
+            GenRank.com
+          </a>
+          . 한 답변이 여러 타입을 인용할 수 있어 합계는 100%를 넘을 수 있습니다.
+        </p>
+      </section>
+
+      <section className="block">
+        <h2>6개 AI의 뇌를 지배하는 출처</h2>
+        <p className="sub">이번 주 전체 답변에서 가장 많이 인용된 도메인입니다.</p>
+        <div className="card">
+          <ol className="domain-list">
+            {domains.map((d, i) => (
+              <li key={d.domain}>
+                <span className={`rank num ${i < 3 ? "top" : ""}`}>{i + 1}</span>
+                <span className="name">
+                  {d.domain}
+                  <span className="tag" style={{ background: d.color, marginLeft: 8 }}>
+                    {d.typeLabel}
+                  </span>
+                </span>
+                <span className="count num">
+                  {fmt(d.responses)}회
+                  <small>{fmt(d.questions)}개 질문</small>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <p className="source-note">
+          측정 주 {WEEK} · 출처:{" "}
+          <a href="https://www.genrank.com" target="_blank" rel="noreferrer">
+            GenRank.com
+          </a>
+        </p>
+      </section>
+
+      <section className="block">
+        <h2>업종별로 까보기</h2>
+        <p className="sub">
+          업종을 고르면 어떤 출처가 어떤 브랜드를 떠받치는지, 그 출처가 사라지면 누가 흔들리는지
+          볼 수 있습니다.
+        </p>
+        <div className="cat-grid">
+          {cats.map((c) => (
+            <Link key={c.key} href={`/explore?cat=${c.key}`} className="cat-card">
+              <div className="t">{c.label}</div>
+              <div className="d">{c.nameKo}</div>
+              <div className="top">
+                1위 출처 <b>{c.domains[0]?.domain ?? "-"}</b>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
