@@ -345,7 +345,7 @@ async function homeCard() {
     { k: "포털 인용 비율", v: `네이버 AI ${portal(naver)} VS ChatGPT ${portal(chatgpt)}` },
   ];
   const text =
-    `AI의 참고서 AI는 뭘 보고 우리 브랜드를 추천할까 순위표 대신 그 순위를 만든 출처 목록을 봅니다 측정 주 ${WEEK} 출처: GenRank.com ` +
+    `AI의 참고서 What AI Reads AI는 뭘 보고 우리 브랜드를 추천할까 순위표 대신 그 순위를 만든 출처 목록을 봅니다 측정 주 ${WEEK} 출처: GenRank.com ` +
     stats.map((s) => `${s.k} ${s.v}`).join(" ");
   const font = await loadKoreanFont(text);
   return new ImageResponse(
@@ -363,7 +363,7 @@ async function homeCard() {
         }}
       >
         <div style={{ display: "flex", color: "#b3261e", fontSize: 30, fontWeight: 700 }}>
-          AI의 참고서 : 브랜드 추천 출처 추적보 · 주간 측정 {WEEK} 주
+          AI의 참고서 · What AI Reads : 브랜드 추천 출처 추적보 · 주간 측정 {WEEK} 주
         </div>
         <div style={{ display: "flex", fontSize: 76, fontWeight: 900, lineHeight: 1.18, marginTop: 30 }}>
           AI는 뭘 보고 우리 브랜드를 추천할까?

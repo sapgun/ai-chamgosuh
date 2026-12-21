@@ -5,19 +5,21 @@ import { WEEK } from "@/lib/data";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://ai-chamgosuh.vercel.app"),
-  title: "AI의 참고서 : 브랜드 추천 출처 추적보 — AI는 뭘 보고 우리 브랜드를 추천할까",
+  title: "AI의 참고서 : 브랜드 추천 출처 추적보 — AI는 뭘 보고 우리 브랜드를 추천할까 | What AI Reads",
   description:
-    "ChatGPT, Claude, Gemini, 네이버 AI 등 6개 AI가 브랜드를 추천할 때 실제로 인용하는 출처를 GenRank.com 데이터로 역추적합니다.",
+    "ChatGPT, Claude, Gemini, 네이버 AI 등 6개 AI가 브랜드를 추천할 때 실제로 인용하는 출처를 GenRank.com 데이터로 역추적합니다. What AI Reads — tracking the sources behind AI brand recommendations.",
   openGraph: {
-    title: "AI의 참고서 : 브랜드 추천 출처 추적보 — AI는 뭘 보고 우리 브랜드를 추천할까",
-    description: "6개 AI가 브랜드를 추천할 때 인용한 출처를 추적하는 브랜드 추천 출처 추적보. 출처: GenRank.com",
+    title: "AI의 참고서 : 브랜드 추천 출처 추적보 — AI는 뭘 보고 우리 브랜드를 추천할까 | What AI Reads",
+    description:
+      "6개 AI가 브랜드를 추천할 때 인용한 출처를 추적하는 브랜드 추천 출처 추적보. What AI Reads — tracking the sources behind AI brand recommendations. 출처: GenRank.com",
     type: "website",
     images: [{ url: "/api/og?type=home", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI의 참고서 : 브랜드 추천 출처 추적보 — AI는 뭘 보고 우리 브랜드를 추천할까",
-    description: "6개 AI가 브랜드를 추천할 때 인용한 출처를 추적하는 브랜드 추천 출처 추적보. 출처: GenRank.com",
+    title: "AI의 참고서 : 브랜드 추천 출처 추적보 — AI는 뭘 보고 우리 브랜드를 추천할까 | What AI Reads",
+    description:
+      "6개 AI가 브랜드를 추천할 때 인용한 출처를 추적하는 브랜드 추천 출처 추적보. What AI Reads — tracking the sources behind AI brand recommendations. 출처: GenRank.com",
     images: ["/api/og?type=home"],
   },
 };
@@ -42,8 +44,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <header className="topbar">
-          <Link href="/" className="brand" aria-label="AI의 참고서 : 브랜드 추천 출처 추적보">
+          <Link
+            href="/"
+            className="brand"
+            aria-label="AI의 참고서 : 브랜드 추천 출처 추적보 (What AI Reads)"
+          >
             <span className="brand-name">AI의 참고서</span>
+            <span className="brand-en" lang="en">
+              What AI Reads
+            </span>
             <span className="brand-sub">브랜드 추천 출처 추적보</span>
           </Link>
           <nav>
@@ -64,6 +73,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               API 문서
             </a>{" "}
             · <Link href="/paper">방법론 페이퍼</Link>
+          </p>
+          <p className="footer-en">
+            주간 발행 · 데이터 출처 GenRank.com · 편집 독립성: 순위 변경 서비스를 팔지
+            않습니다
+          </p>
+          <p className="footer-en" lang="en">
+            AI의 참고서 · What AI Reads — Tracking the sources behind AI brand recommendations
           </p>
           <p className="footer-note">
             AI 추천 순위는 품질·판매 순위가 아닙니다. 이 서비스는 AI 답변에 인용된 출처를

@@ -1,4 +1,6 @@
-# AI의 참고서 : 브랜드 추천 출처 추적보
+# AI의 참고서 : 브랜드 추천 출처 추적보 (What AI Reads)
+
+*What AI Reads — tracking the sources behind AI brand recommendations.*
 
 마케터, 콘텐츠 크리에이터, 지역 자영업자가 "우리 업종에서 6개 AI가 실제로 인용하는 블로그·언론·커뮤니티가 어디인지" 1분 만에 확인하고 공유하기 위해 엽니다.
 
