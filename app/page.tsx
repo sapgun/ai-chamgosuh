@@ -15,6 +15,7 @@ import {
 } from "@/lib/data";
 import Reversal from "@/components/Reversal";
 import PrescriptionCard from "@/components/Prescription";
+import Motion from "@/components/Motion";
 
 export default function Home() {
   const diet = dietRows();
@@ -28,41 +29,59 @@ export default function Home() {
 
   return (
     <>
+      <Motion />
       <div className="hero">
-        <h1>
-          AI는 어디서 <span className="hl">베껴서</span>
-          <br />
-          추천할까?
-        </h1>
-        <p className="lede">
-          ChatGPT, Claude, Gemini, 네이버 AI까지 6개 AI가 브랜드를 추천할 때 실제로 인용하는
-          출처를 역추적했습니다. 순위를 매기는 쪽이 아니라, 그 순위의 배후를 보는 서비스입니다.
-        </p>
-        <div className="hero-cta">
-          <a className="btn" href="#reversal">
-            출처 꺼보고 흔들림 보기
-          </a>
-          <Link className="btn ghost" href="/quiz">
-            30초 출처 퀴즈
-          </Link>
+        <div className="hero-meta-row">
+          <span>
+            주간 측정 · <span className="red">{WEEK} 주</span>
+          </span>
+          <span>AI 6곳 · 답변 {fmt(totalAnswers)}건</span>
+          <span>출처 GenRank.com</span>
         </div>
-        <p className="hero-meta num">측정 주 {WEEK} · 출처: GenRank.com</p>
+        <div className="hero-grid">
+          <h1>
+            AI는 어디서
+            <br />
+            <span className="hl">베껴서</span> 추천할까?
+          </h1>
+          <div className="hero-side">
+            <p className="lede">
+              ChatGPT, Claude, Gemini, 네이버 AI까지 6개 AI가 브랜드를 추천할 때 실제로 인용하는
+              출처를 역추적했습니다. <b>순위가 아니라, 순위를 떠받치는 배후를 봅니다.</b>
+            </p>
+            <div className="hero-cta">
+              <a className="btn" href="#reversal">
+                출처 하나 꺼보기
+              </a>
+              <Link className="text-link" href="/quiz">
+                30초 출처 퀴즈 →
+              </Link>
+            </div>
+          </div>
+        </div>
         <div className="stat-strip">
           <div className="stat">
-            <div className="v num">{fmt(totalAnswers)}건</div>
-            <div className="k">이번 주 AI 답변 측정</div>
+            <div className="k">이번 주 AI 답변</div>
+            <div className="v num">
+              <span data-count={totalAnswers}>{fmt(totalAnswers)}</span>건
+            </div>
+            <div className="d">6개 AI에 같은 질문을 던진 측정</div>
           </div>
           <div className="stat">
-            <div className="v num">{fmt(domains[0]?.responses ?? 0)}회</div>
-            <div className="k">1위 출처 {domains[0]?.domain} 인용</div>
+            <div className="k">가장 많이 베낀 출처</div>
+            <div className="v num">
+              <span data-count={domains[0]?.responses ?? 0}>{fmt(domains[0]?.responses ?? 0)}</span>회
+            </div>
+            <div className="d">{domains[0]?.domain} 인용, 전체 1위</div>
           </div>
           <div className="stat">
+            <div className="k">포털 인용 비율</div>
             <div className="v num">
               {naver ? pct(naver.topShare) : "-"}
-              <span className="vs">vs</span>
+              <span className="vs">VS</span>
               {chatgpt ? pct(chatgpt.shares.find((s) => s.type === "portal")?.share ?? 0) : "-"}
             </div>
-            <div className="k">포털 인용 비율, 네이버 AI 브리핑 vs ChatGPT</div>
+            <div className="d">네이버 AI 브리핑 vs ChatGPT, 같은 질문인데 베끼는 곳이 다릅니다</div>
           </div>
         </div>
       </div>
@@ -70,7 +89,7 @@ export default function Home() {
       <Reversal data={reversalData()} week={WEEK} />
 
       <section className="block">
-        <h2>우리 업종 처방전</h2>
+        <h2><span className="sec-index">02 · 처방전</span>우리 업종 처방전</h2>
         <p className="sub">
           AI 추천을 따내려면 어디에 올려야 할까요. 업종을 고르면 AI별 공략 1순위 출처와 빈틈
           출처를 1장 카드로 뽑아드립니다.
@@ -79,7 +98,7 @@ export default function Home() {
       </section>
 
       <section className="block">
-        <h2>AI별 편식 성적표</h2>
+        <h2><span className="sec-index">03 · 편식</span>AI별 편식 성적표</h2>
         <p className="sub">
           같은 질문을 받아도 AI마다 베끼는 곳이 다릅니다. 답변 중 각 출처 타입을 인용한 비율입니다.
         </p>
@@ -122,7 +141,7 @@ export default function Home() {
       </section>
 
       <section className="block">
-        <h2>해운대에서 AI에게 물어보면</h2>
+        <h2><span className="sec-index">04 · 지역</span>해운대에서 AI에게 물어보면</h2>
         <p className="sub">
           지역 질문은 전국 순위와 다르게 움직입니다. 해운대·부산 질문에 6개 AI가 실제로 뭐라고
           답했는지, 어디를 인용했는지 봅니다.
@@ -165,7 +184,7 @@ export default function Home() {
       </section>
 
       <section className="block">
-        <h2>지난주 대비 출처 변동</h2>
+        <h2><span className="sec-index">05 · 변동</span>지난주 대비 출처 변동</h2>
         {diff ? (
           <>
             <p className="sub">
@@ -207,7 +226,7 @@ export default function Home() {
       </section>
 
       <section className="block">
-        <h2>6개 AI의 뇌를 지배하는 출처</h2>
+        <h2><span className="sec-index">06 · 지배 출처</span>6개 AI의 뇌를 지배하는 출처</h2>
         <p className="sub">이번 주 전체 답변에서 가장 많이 인용된 도메인입니다.</p>
         <div>
           <ol className="domain-list">
@@ -237,7 +256,7 @@ export default function Home() {
       </section>
 
       <section className="block">
-        <h2>업종별로 까보기</h2>
+        <h2><span className="sec-index">07 · 업종</span>업종별로 까보기</h2>
         <p className="sub">
           업종을 고르면 어떤 출처가 어떤 브랜드를 떠받치는지, 그 출처가 사라지면 누가 흔들리는지
           볼 수 있습니다.
@@ -254,8 +273,8 @@ export default function Home() {
           ))}
         </div>
         <div className="share-row left">
-          <Link className="btn ghost" href="/quiz">
-            30초 출처 퀴즈 해보기
+          <Link className="text-link" href="/quiz">
+            30초 출처 퀴즈 해보기 →
           </Link>
         </div>
       </section>

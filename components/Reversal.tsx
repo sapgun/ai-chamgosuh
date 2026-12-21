@@ -61,6 +61,7 @@ export default function Reversal({ data, week }: { data: ReversalCategory[]; wee
 
   return (
     <section className="reversal" id="reversal" aria-label="순위 역전 시뮬레이션">
+      <span className="sec-index">01 · 순위 역전</span>
       <h2 className="reversal-hook">{hook}</h2>
       <p className="sub">
         AI 추천 순위의 배후에는 인용 출처가 있습니다. 출처 하나를 끄면 어떤 브랜드가 흔들리는지

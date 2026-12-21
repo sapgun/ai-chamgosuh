@@ -17,6 +17,21 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko">
+      <head>
+        {/* 폰트: CSS @import 대신 head 링크로 병렬 로드해 첫 화면 깜빡임을 줄인다.
+            Pretendard(OFL 1.1), Noto Serif KR(OFL 1.1), IBM Plex Mono(OFL 1.1) */}
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Serif+KR:wght@700;900&display=swap"
+        />
+      </head>
       <body>
         <header className="topbar">
           <Link href="/" className="brand">
