@@ -1,6 +1,34 @@
+import type { Metadata } from "next";
 import Explore from "@/components/Explore";
 import PrescriptionCard from "@/components/Prescription";
-import { WEEK, categories, prescriptions } from "@/lib/data";
+import { WEEK, categories, categoryIntels, prescriptions } from "@/lib/data";
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ cat?: string }>;
+}): Promise<Metadata> {
+  const { cat } = await searchParams;
+  const cats = categories();
+  const item = cats.find((c) => c.key === cat) ?? cats[0];
+  const intel = categoryIntels().find((i) => i.key === item.key);
+  const title = `${item.label} 인텔리전스 — AI의 참고서`;
+  const description = intel?.memo[0]
+    ? `${intel.memo[0]} 측정 주 ${WEEK} · 출처: GenRank.com`
+    : `${item.label}에서 AI가 인용하는 출처와 브랜드 연결을 봅니다. 측정 주 ${WEEK} · 출처: GenRank.com`;
+  const og = `/api/og?type=intel&cat=${item.key}`;
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      images: [{ url: og, width: 1200, height: 630 }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [og] },
+  };
+}
 
 export default async function ExplorePage({
   searchParams,
@@ -12,7 +40,7 @@ export default async function ExplorePage({
   const initial = cats.some((c) => c.key === cat) ? (cat as string) : cats[0].key;
   return (
     <>
-      <Explore cats={cats} initialKey={initial} week={WEEK} />
+      <Explore cats={cats} intels={categoryIntels()} initialKey={initial} week={WEEK} />
       <section className="block">
         <h2>이 업종 처방전</h2>
         <p className="takeaway">

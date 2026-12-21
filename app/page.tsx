@@ -1,13 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   WEEK,
   categories,
+  categoryIntels,
   dietRows,
   fmt,
   pct,
   prescriptions,
   regional,
   reversalData,
+  reversalState,
   topDomains,
   weeklyDiff,
   TYPE_NAMES,
@@ -17,7 +20,34 @@ import Reversal from "@/components/Reversal";
 import PrescriptionCard from "@/components/Prescription";
 import Motion from "@/components/Motion";
 
-export default function Home() {
+/** 역전 상태 공유 URL(?cat=&off=)이면 그 장면의 훅 문장과 OG 카드가 뜬다. */
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ cat?: string; off?: string }>;
+}): Promise<Metadata> {
+  const { cat, off } = await searchParams;
+  if (!cat && !off) return {};
+  const state = reversalState(cat, off);
+  if (!state) return {};
+  const title = `${state.hook} — AI의 참고서`;
+  const description = `출처 하나를 끄면 AI 추천 순위가 어떻게 흔들리는지 직접 눌러보세요. 측정 주 ${WEEK} · 출처: GenRank.com`;
+  const og = `/api/og?type=reversal&cat=${state.cat.key}&off=${encodeURIComponent(state.source.id)}`;
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "website", images: [{ url: og, width: 1200, height: 630 }] },
+    twitter: { card: "summary_large_image", title, description, images: [og] },
+  };
+}
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ cat?: string; off?: string }>;
+}) {
+  const { cat: initialCat, off: initialOff } = await searchParams;
+  const intels = categoryIntels();
   const diet = dietRows();
   const domains = topDomains(10);
   const cats = categories();
@@ -118,7 +148,13 @@ export default function Home() {
         </div>
       </div>
 
-      <Reversal data={reversalData()} week={WEEK} />
+      <Reversal
+        data={reversalData()}
+        intels={intels}
+        week={WEEK}
+        initialKey={initialCat}
+        initialOff={initialOff}
+      />
 
       <section className="block" id="prescription">
         <h2><span className="sec-index">02 · 처방전</span>우리 업종 처방전</h2>
@@ -142,7 +178,8 @@ export default function Home() {
           AI마다 공략처가 다릅니다.
         </p>
         <p className="sub">
-          같은 질문을 받아도 AI마다 베끼는 곳이 다릅니다. 답변 중 각 출처 타입을 인용한 비율입니다.
+          같은 질문을 받아도 AI마다 베끼는 곳이 다릅니다. 읽는 법: 막대 한 칸이 그 AI 답변 중
+          해당 출처 타입을 인용한 비율이고, 10% 이상인 칸에는 비율을 직접 적었습니다.
         </p>
         <div>
           {diet.map((d) => (
@@ -157,9 +194,12 @@ export default function Home() {
                 {d.shares.map((s) => (
                   <div
                     key={s.type}
+                    className="stack-seg num"
                     style={{ width: `${Math.min(100, s.share * 100)}%`, background: s.color }}
                     title={`${s.label} ${pct(s.share, 1)}`}
-                  />
+                  >
+                    {s.share >= 0.1 ? pct(s.share) : ""}
+                  </div>
                 ))}
               </div>
             </div>
@@ -282,7 +322,14 @@ export default function Home() {
           <span className="tk">얻는 것</span>
           6개 AI가 공통으로 베끼는 출처 목록입니다. 추천 경쟁은 여기서 출발합니다.
         </p>
-        <p className="sub">이번 주 전체 답변에서 가장 많이 인용된 도메인입니다.</p>
+        <p className="sub">
+          이번 주 전체 답변에서 가장 많이 인용된 도메인입니다. 상위 3곳이 상위 10곳 인용의{" "}
+          {pct(
+            domains.slice(0, 3).reduce((a, d) => a + d.responses, 0) /
+              Math.max(1, domains.reduce((a, d) => a + d.responses, 0))
+          )}
+          를 차지합니다. 이름 아래 막대는 1위 대비 인용 규모입니다.
+        </p>
         <div>
           <ol className="domain-list">
             {domains.map((d, i) => (
@@ -292,6 +339,14 @@ export default function Home() {
                   {d.domain}
                   <span className="tag" style={{ marginLeft: 8, background: `color-mix(in srgb, ${d.color} 16%, transparent)`, color: d.color }}>
                     {d.typeLabel}
+                  </span>
+                  <span className="domain-bar" aria-hidden="true">
+                    <span
+                      style={{
+                        transform: `scaleX(${d.responses / Math.max(1, domains[0]?.responses ?? 1)})`,
+                        background: d.color,
+                      }}
+                    />
                   </span>
                 </span>
                 <span className="count num">
@@ -321,16 +376,39 @@ export default function Home() {
           볼 수 있습니다.
         </p>
         <div className="cat-grid">
-          {cats.map((c) => (
-            <Link key={c.key} href={`/explore?cat=${c.key}`} className="cat-card">
-              <div className="t">{c.label}</div>
-              <div className="d">{c.nameKo}</div>
-              <div className="top">
-                1위 출처 <b>{c.domains[0]?.domain ?? "-"}</b>
-              </div>
-            </Link>
-          ))}
+          {cats.map((c) => {
+            const intel = intels.find((i) => i.key === c.key);
+            return (
+              <Link key={c.key} href={`/explore?cat=${c.key}`} className="cat-card">
+                <div className="t">{c.label}</div>
+                <div className="d">{c.nameKo}</div>
+                <div className="top">
+                  1위 출처 <b>{c.domains[0]?.domain ?? "-"}</b>
+                </div>
+                {intel && (
+                  <div className="cat-intel num">
+                    <span>
+                      집중도 <b>{pct(intel.concentration.top3Share)}</b>
+                    </span>
+                    <span>
+                      AI 겹침 <b>{pct(intel.agreement.avgOverlap)}</b>
+                    </span>
+                    {intel.mostVulnerable && (
+                      <span>
+                        취약도 <b>{pct(intel.mostVulnerable.dependence)}</b>
+                      </span>
+                    )}
+                  </div>
+                )}
+              </Link>
+            );
+          })}
         </div>
+        <p className="source-note">
+          집중도 = 최근 4주 배후 연결 중 상위 3개 출처 점유율, AI 겹침 = AI 6곳 인용 도메인 평균
+          겹침, 취약도 = 상위 브랜드의 1위 출처 의존도 최고치. 업종을 누르면 계산 방식과 함께
+          자세히 봅니다.
+        </p>
         <div className="share-row left">
           <Link className="text-link" href="/quiz">
             30초 출처 퀴즈 해보기 →

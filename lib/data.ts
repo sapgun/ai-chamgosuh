@@ -256,6 +256,10 @@ export type Prescription = {
   label: string;
   rows: PrescriptionRow[];
   gap: { domain: string; responses: number; models: number; note: string } | null;
+  /** 편집국 메모 한 줄: 집중도·AI 겹침 (categoryIntel에서 산출) */
+  intelNote: string;
+  concentrationTop3: number;
+  agreementAvg: number;
 };
 
 const PRESCRIPTION_AIS = ["ChatGPT", "네이버 AI 브리핑", "Gemini"];
@@ -300,10 +304,14 @@ export function prescription(cat: CategoryData): Prescription {
     .slice(0, 15)
     .filter((d) => d.models <= 2 && !chosen.has(d.domain))
     .sort((a, b) => b.responses - a.responses)[0];
+  const intel = categoryIntel(cat);
   return {
     key: cat.key,
     label: cat.label,
     rows,
+    intelNote: `편집국 메모: 이 업종 배후 연결의 ${pct(intel.concentration.top3Share)}는 상위 3개 출처가 차지하고, AI 6곳 출처 겹침은 평균 ${pct(intel.agreement.avgOverlap)}뿐입니다. 한 곳에만 올려서는 닿지 않습니다.`,
+    concentrationTop3: intel.concentration.top3Share,
+    agreementAvg: intel.agreement.avgOverlap,
     gap: gapDomain
       ? {
           domain: gapDomain.domain,
@@ -317,6 +325,199 @@ export function prescription(cat: CategoryData): Prescription {
 
 export function prescriptions(): Prescription[] {
   return categories().map(prescription);
+}
+
+/* ---------- 업종 인텔리전스: 집중도 · AI 겹침 · 브랜드 취약도 ---------- */
+
+export type CategoryIntel = {
+  key: string;
+  label: string;
+  /** AI 1곳당 이번 주 카테고리 답변 수 (표본 크기) */
+  answersPerAi: number;
+  /** 출처 집중도: 최근 4주 graph links, GenRank.com 제외, 수집된 출처 기준 */
+  concentration: {
+    top3Share: number;
+    top: { domain: string; share: number }[];
+    domainCount: number;
+    totalLinks: number;
+  };
+  /** AI 간 출처 겹침: 이번 주 citations by_model 도메인 집합의 자카드 평균 */
+  agreement: {
+    avgOverlap: number;
+    minPair: { a: string; b: string; common: number; overlap: number } | null;
+    commonSources: { domain: string; models: number }[];
+    soloCount: number;
+    domainCount: number;
+  };
+  /** 브랜드 취약도: 지지량 상위 브랜드의 1위 출처 의존도 */
+  vulnerability: {
+    name: string;
+    support: number;
+    topDomain: string;
+    dependence: number;
+  }[];
+  mostVulnerable: { name: string; topDomain: string; dependence: number } | null;
+  /** 데이터에서 자동 생성한 편집국 메모 문장 */
+  memo: string[];
+};
+
+/**
+ * 업종 인텔리전스 지표. 전부 스냅샷 실측값에서 계산하고,
+ * 계산 범위(수집된 출처 수, 표본 답변 수)를 함께 반환해 화면에 병기한다.
+ * - 집중도: 최근 4주 출처-브랜드 인용 연결(graph links) 중 상위 3개 출처 점유율.
+ *   GenRank.com 자체 인용은 제외한다.
+ * - 겹침: 이번 주 각 AI가 인용한 도메인 집합끼리의 자카드 유사도 평균.
+ * - 취약도: 브랜드 지지량 중 1위 출처가 차지하는 비율.
+ */
+export function categoryIntel(cat: CategoryData): CategoryIntel {
+  const answersPerAi = Math.max(
+    0,
+    ...cat.domains.flatMap((d) => d.byModel.map((m) => m.answers))
+  );
+
+  // 집중도
+  const domTotals = new Map<string, number>();
+  for (const l of cat.links) {
+    if (l.domain === "genrank.com") continue;
+    domTotals.set(l.domain, (domTotals.get(l.domain) ?? 0) + l.answers);
+  }
+  const totalLinks = [...domTotals.values()].reduce((a, b) => a + b, 0);
+  const sortedDoms = [...domTotals.entries()].sort((a, b) => b[1] - a[1]);
+  const top = sortedDoms.slice(0, 3).map(([domain, v]) => ({
+    domain,
+    share: totalLinks ? v / totalLinks : 0,
+  }));
+  const top3Share = top.reduce((a, t) => a + t.share, 0);
+
+  // AI 간 겹침
+  const sets = new Map<string, Set<string>>();
+  for (const d of cat.domains) {
+    for (const m of d.byModel) {
+      if (m.responses > 0) {
+        if (!sets.has(m.name)) sets.set(m.name, new Set());
+        sets.get(m.name)!.add(d.domain);
+      }
+    }
+  }
+  const aiNames = [...sets.keys()];
+  let overlapSum = 0;
+  let pairCount = 0;
+  let minPair: CategoryIntel["agreement"]["minPair"] = null;
+  for (let i = 0; i < aiNames.length; i++) {
+    for (let j = i + 1; j < aiNames.length; j++) {
+      const a = sets.get(aiNames[i])!;
+      const b = sets.get(aiNames[j])!;
+      const common = [...a].filter((x) => b.has(x)).length;
+      const union = new Set([...a, ...b]).size;
+      const overlap = union ? common / union : 0;
+      overlapSum += overlap;
+      pairCount++;
+      if (!minPair || overlap < minPair.overlap)
+        minPair = { a: aiNames[i], b: aiNames[j], common, overlap };
+    }
+  }
+  const avgOverlap = pairCount ? overlapSum / pairCount : 0;
+  const commonSources = cat.domains
+    .filter((d) => d.models >= 4 && d.domain !== "genrank.com")
+    .slice(0, 3)
+    .map((d) => ({ domain: d.domain, models: d.models }));
+  const soloCount = cat.domains.filter((d) => d.models === 1).length;
+
+  // 브랜드 취약도
+  const nameOf = new Map(cat.entities.map((e) => [e.id, e.name]));
+  const support = new Map<string, number>();
+  const perBrand = new Map<string, Map<string, number>>();
+  for (const l of cat.links) {
+    if (!nameOf.has(l.entity_id) || l.domain === "genrank.com") continue;
+    support.set(l.entity_id, (support.get(l.entity_id) ?? 0) + l.answers);
+    if (!perBrand.has(l.entity_id)) perBrand.set(l.entity_id, new Map());
+    const m = perBrand.get(l.entity_id)!;
+    m.set(l.domain, (m.get(l.domain) ?? 0) + l.answers);
+  }
+  const vulnAll = [...support.entries()]
+    .map(([id, sum]) => {
+      const topDom = [...(perBrand.get(id)?.entries() ?? [])].sort((a, b) => b[1] - a[1])[0];
+      return {
+        name: nameOf.get(id) ?? id,
+        support: sum,
+        topDomain: topDom?.[0] ?? "-",
+        dependence: sum && topDom ? topDom[1] / sum : 0,
+      };
+    })
+    .sort((a, b) => b.support - a.support);
+  const vulnerability = vulnAll.slice(0, 5);
+  const mostVulnerable =
+    [...vulnAll.slice(0, 10)].sort((a, b) => b.dependence - a.dependence)[0] ?? null;
+
+  // 편집국 메모: 실제 수치가 들어간 자동 문장
+  const memo: string[] = [];
+  if (top.length === 3) {
+    memo.push(
+      `${cat.label} AI 추천의 배후 연결은 상위 3개 출처(${top.map((t) => t.domain).join(", ")})가 ${pct(top3Share)}를 차지합니다. 수집된 출처 ${domTotals.size}곳 중 3곳이 지배하는 구조입니다.`
+    );
+  }
+  if (minPair) {
+    memo.push(
+      `AI 6곳이 ${cat.label}에서 인용한 출처의 겹침은 평균 ${pct(avgOverlap)}뿐입니다. ${minPair.a}와 ${minPair.b}는 공통 출처가 ${minPair.common}곳${minPair.common === 0 ? "도 없습니다" : "뿐입니다"}. AI마다 참고서가 다릅니다.`
+    );
+  }
+  if (mostVulnerable) {
+    memo.push(
+      `${mostVulnerable.name}는 지지량의 ${pct(mostVulnerable.dependence)}를 ${mostVulnerable.topDomain} 하나에 기대고 있어 상위 10개 브랜드 중 가장 취약합니다. 그 출처가 막히면 지지량 ${pct(mostVulnerable.dependence)}가 한 번에 빠집니다.`
+    );
+  }
+
+  return {
+    key: cat.key,
+    label: cat.label,
+    answersPerAi,
+    concentration: { top3Share, top, domainCount: domTotals.size, totalLinks },
+    agreement: {
+      avgOverlap,
+      minPair,
+      commonSources,
+      soloCount,
+      domainCount: cat.domains.length,
+    },
+    vulnerability,
+    mostVulnerable: mostVulnerable
+      ? {
+          name: mostVulnerable.name,
+          topDomain: mostVulnerable.topDomain,
+          dependence: mostVulnerable.dependence,
+        }
+      : null,
+    memo,
+  };
+}
+
+export function categoryIntels(): CategoryIntel[] {
+  return categories().map(categoryIntel);
+}
+
+/** 역전 상태(업종+꺼진 출처)의 훅 문장. OG·공유 문구·메타데이터에서 재사용한다. */
+export function reversalState(key?: string | null, offId?: string | null) {
+  const data = reversalData();
+  const cat = data.find((d) => d.key === key) ?? data.find((d) => d.key === "services-restaurant-brands") ?? data[0];
+  const source = cat.sources.find((s) => s.id === offId) ?? cat.sources[0] ?? null;
+  if (!source) return null;
+  const rows = cat.entities.map((e, i) => ({
+    ...e,
+    beforePos: i + 1,
+    left: e.support - (source.cuts[e.id] ?? 0),
+    cut: source.cuts[e.id] ?? 0,
+  }));
+  const after = [...rows].sort((a, b) => b.left - a.left);
+  const pos = new Map(after.map((e, i) => [e.id, i + 1]));
+  const withPos = rows.map((r) => ({ ...r, afterPos: pos.get(r.id) ?? r.beforePos }));
+  const faller = [...withPos].sort(
+    (a, b) => b.afterPos - b.beforePos - (a.afterPos - a.beforePos)
+  )[0];
+  const hook =
+    faller && faller.afterPos > faller.beforePos
+      ? `${cat.label} 지지량 ${faller.beforePos}위 ${faller.name}, ${source.label}를 끄면 ${faller.afterPos}위로 떨어집니다.`
+      : `${cat.label} 브랜드 순위는 어떤 출처 위에 서 있을까요?`;
+  return { cat, source, faller, hook, rows: withPos };
 }
 
 /* ---------- 지역 (부산·해운대) ---------- */

@@ -2,8 +2,10 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
-import type { ReversalCategory } from "@/lib/data";
+import type { CategoryIntel, ReversalCategory } from "@/lib/data";
 import { fmt } from "@/lib/data";
+import IntelMemo from "@/components/IntelMemo";
+import ShareButtons from "@/components/ShareButtons";
 
 const ROW_H = 54;
 
@@ -13,24 +15,52 @@ const ROW_H = 54;
  * 출처를 끄면 그 연결만큼 지지량이 빠진다고 가정한 추정치이며,
  * GenRank 공식 순위가 아니다. 이 계산 방식은 화면에 그대로 적는다.
  */
-export default function Reversal({ data, week }: { data: ReversalCategory[]; week: string }) {
-  const defaultKey = data.find((d) => d.key === "services-restaurant-brands")?.key ?? data[0].key;
+export default function Reversal({
+  data,
+  intels,
+  week,
+  initialKey,
+  initialOff,
+}: {
+  data: ReversalCategory[];
+  intels: CategoryIntel[];
+  week: string;
+  initialKey?: string;
+  initialOff?: string;
+}) {
+  const defaultKey =
+    data.find((d) => d.key === initialKey)?.key ??
+    data.find((d) => d.key === "services-restaurant-brands")?.key ??
+    data[0].key;
   const [key, setKey] = useState(defaultKey);
-  const [offId, setOffId] = useState<string | null>(null);
+  const initialCat = data.find((d) => d.key === defaultKey) ?? data[0];
+  const [offId, setOffId] = useState<string | null>(
+    initialCat.sources.some((s) => s.id === initialOff) ? (initialOff as string) : null
+  );
   const played = useRef(false);
   const cat = data.find((d) => d.key === key) ?? data[0];
   const source = cat.sources.find((s) => s.id === offId) ?? null;
+  const intel = intels.find((i) => i.key === key);
 
   // 첫 진입 시 대표 출처를 한 번 자동으로 꺼서 역전 장면을 보여준다.
+  // 공유 URL로 특정 상태가 지정돼 있으면 그 장면을 그대로 열고 자동 재생하지 않는다.
   // 모션 축소 설정에서는 자동 재생하지 않는다.
   useEffect(() => {
     if (played.current) return;
     played.current = true;
+    if (initialOff) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => setOffId(cat.sources[0]?.id ?? null), 1100);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // 상태 공유 URL: 업종+꺼진 출처를 쿼리에 반영해 같은 장면을 공유할 수 있게 한다.
+  const syncUrl = (k: string, off: string | null) => {
+    const params = new URLSearchParams({ cat: k });
+    if (off) params.set("off", off);
+    window.history.replaceState(null, "", `/?${params.toString()}#reversal`);
+  };
 
   const rows = useMemo(() => {
     const base = cat.entities.map((e, i) => ({ ...e, beforePos: i + 1 }));
@@ -138,7 +168,19 @@ export default function Reversal({ data, week }: { data: ReversalCategory[]; wee
   const pick = (k: string) => {
     setKey(k);
     setOffId(null);
+    syncUrl(k, null);
   };
+
+  const toggleSource = (id: string) => {
+    const next = offId === id ? null : id;
+    setOffId(next);
+    syncUrl(key, next);
+  };
+
+  const sharePath = `/?cat=${key}${offId ? `&off=${encodeURIComponent(offId)}` : ""}#reversal`;
+  const shareText = source
+    ? `${hook} AI는 어디서 베껴서 추천할까, AI의 참고서에서 직접 꺼보세요.`
+    : `${cat.label} AI 추천 순위는 어떤 출처 위에 서 있을까요? AI의 참고서에서 출처를 꺼보세요.`;
 
   return (
     <section className="reversal" id="reversal" aria-label="순위 역전 시뮬레이션">
@@ -167,7 +209,7 @@ export default function Reversal({ data, week }: { data: ReversalCategory[]; wee
           <button
             key={s.id}
             className={`switch-btn ${offId === s.id ? "off" : ""}`}
-            onClick={() => setOffId(offId === s.id ? null : s.id)}
+            onClick={() => toggleSource(s.id)}
             aria-pressed={offId === s.id}
           >
             <span className="switch-track"><span className="switch-thumb" /></span>
@@ -227,6 +269,16 @@ export default function Reversal({ data, week }: { data: ReversalCategory[]; wee
           })}
         </div>
       </div>
+
+      {intel && <IntelMemo intel={intel} week={week} />}
+
+      <ShareButtons
+        text={shareText}
+        url={sharePath}
+        cardUrl={`/api/og?type=reversal&cat=${key}${offId ? `&off=${encodeURIComponent(offId)}` : ""}`}
+        cardName={`역전-${cat.label}-${week}.png`}
+      />
+
       <p className="source-note">
         지지량 = 최근 4주 출처-브랜드 인용 연결 횟수 합. 출처를 끄면 그 연결만큼 빠진다고 가정한
         추정치이며 GenRank 공식 순위와 다를 수 있습니다. 측정 주 {week} · 출처:{" "}

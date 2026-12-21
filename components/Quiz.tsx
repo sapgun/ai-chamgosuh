@@ -136,6 +136,18 @@ export default function Quiz({ questions, week }: { questions: QuizQuestion[]; w
         </div>
         <div className="share-row">
           <button className="btn" onClick={shareNative}>결과 공유하기</button>
+          <a
+            className="btn ghost"
+            href={`https://x.com/intent/post?text=${encodeURIComponent(
+              `AI 출처 퀴즈 ${score}/${questions.length}점, 등급 "${gradeOf(score, questions.length)}". AI는 어디서 베껴서 추천할까?`
+            )}&url=${encodeURIComponent(
+              `https://ai-chamgosuh.vercel.app/quiz?score=${score}&total=${questions.length}`
+            )}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            X에 공유
+          </a>
           <button className="btn ghost" onClick={copyLink}>{copied ? "복사됐어요" : "링크 복사"}</button>
           <button className="btn ghost" onClick={downloadCard}>카드 이미지 저장</button>
         </div>

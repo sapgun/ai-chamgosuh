@@ -1,6 +1,16 @@
 import { ImageResponse } from "next/og";
 import { gradeOf } from "@/lib/quiz";
-import { WEEK, prescriptions } from "@/lib/data";
+import {
+  WEEK,
+  categories,
+  categoryIntel,
+  dietRows,
+  fmt,
+  pct,
+  prescriptions,
+  reversalState,
+  topDomains,
+} from "@/lib/data";
 
 export const runtime = "edge";
 
@@ -20,8 +30,18 @@ async function loadKoreanFont(text: string): Promise<ArrayBuffer | null> {
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  if (searchParams.get("type") === "prescription") {
+  const type = searchParams.get("type");
+  if (type === "prescription") {
     return prescriptionCard(searchParams.get("cat"));
+  }
+  if (type === "reversal") {
+    return reversalCard(searchParams.get("cat"), searchParams.get("off"));
+  }
+  if (type === "intel") {
+    return intelCard(searchParams.get("cat"));
+  }
+  if (type === "home") {
+    return homeCard();
   }
   const score = Math.max(0, Math.min(10, Number(searchParams.get("score")) || 0));
   const total = Math.max(1, Math.min(10, Number(searchParams.get("total")) || 5));
@@ -82,7 +102,7 @@ async function prescriptionCard(catKey: string | null) {
       : []),
   ];
   const text =
-    `AI의 참고서 ${item.label} AI 출처 처방전 측정 주 ${WEEK} 출처: GenRank.com ` +
+    `AI의 참고서 ${item.label} AI 출처 처방전 측정 주 ${WEEK} 출처: GenRank.com ${item.intelNote} 편집국 메모 상위 3개 출처 집중도 AI 6곳 출처 겹침 평균 한 곳에만 올려서는 닿지 않습니다 ` +
     lines.map((l) => `${l.label} ${l.domain} ${l.note}`).join(" ");
   const font = await loadKoreanFont(text);
   return new ImageResponse(
@@ -96,18 +116,18 @@ async function prescriptionCard(catKey: string | null) {
           background: "#faf6ee",
           color: "#1c1917",
           fontFamily: font ? "Noto Sans KR" : "sans-serif",
-          padding: "56px 72px",
+          padding: "34px 56px",
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-          <div style={{ display: "flex", fontSize: 52, fontWeight: 900 }}>
+          <div style={{ display: "flex", fontSize: 42, fontWeight: 900 }}>
             {item.label} AI 출처 처방전
           </div>
           <div style={{ display: "flex", color: "#b91c1c", fontSize: 30, fontWeight: 700 }}>
             AI의 참고서
           </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", marginTop: 36, gap: 22 }}>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 18, gap: 10 }}>
           {lines.map((l) => (
             <div
               key={l.label}
@@ -117,22 +137,26 @@ async function prescriptionCard(catKey: string | null) {
                 background: "#fffdf8",
                 border: "2px solid #e3d9c6",
                 borderRadius: 18,
-                padding: "18px 28px",
+                padding: "9px 22px",
               }}
             >
               <div style={{ display: "flex", gap: 20, alignItems: "baseline" }}>
-                <span style={{ display: "flex", color: "#b91c1c", fontSize: 28, fontWeight: 700 }}>
+                <span style={{ display: "flex", color: "#b91c1c", fontSize: 25, fontWeight: 700 }}>
                   {l.label}
                 </span>
-                <span style={{ display: "flex", fontSize: 40, fontWeight: 900 }}>{l.domain}</span>
+                <span style={{ display: "flex", fontSize: 30, fontWeight: 900 }}>{l.domain}</span>
               </div>
-              <div style={{ display: "flex", color: "#57534e", fontSize: 25, marginTop: 4 }}>
+              <div style={{ display: "flex", color: "#57534e", fontSize: 21, marginTop: 2 }}>
                 {l.note}
               </div>
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", color: "#57534e", fontSize: 27, marginTop: 36 }}>
+        <div style={{ display: "flex", color: "#8f1d17", fontSize: 22, marginTop: 14, lineHeight: 1.45 }}>
+          편집국 메모: 상위 3개 출처 집중도 {pct(item.concentrationTop3)}, AI 6곳 출처 겹침 평균{" "}
+          {pct(item.agreementAvg)}. 한 곳에만 올려서는 닿지 않습니다.
+        </div>
+        <div style={{ display: "flex", color: "#57534e", fontSize: 23, marginTop: 8 }}>
           측정 주 {WEEK} · 출처: GenRank.com
         </div>
       </div>
@@ -144,5 +168,235 @@ async function prescriptionCard(catKey: string | null) {
         ? [{ name: "Noto Sans KR", data: font, weight: 700 as const, style: "normal" as const }]
         : undefined,
     }
+  );
+}
+
+const ogFonts = (font: ArrayBuffer | null) =>
+  font
+    ? [{ name: "Noto Sans KR", data: font, weight: 700 as const, style: "normal" as const }]
+    : undefined;
+
+/** 역전 상태 카드: 업종+꺼진 출처를 공유하면 그 장면의 훅 문장이 뜬다. 다크 패널 문법. */
+async function reversalCard(catKey: string | null, offId: string | null) {
+  const state = reversalState(catKey, offId);
+  if (!state) return homeCard();
+  const { cat, source, faller, hook } = state;
+  const text = `AI의 참고서 순위 역전 ${hook} ${source.label} → 측정 주 ${WEEK} 출처: GenRank.com 지지량 최근 4주 인용 연결 기준 추정치`;
+  const font = await loadKoreanFont(text);
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          background: "#16130e",
+          color: "#f3ecdc",
+          fontFamily: font ? "Noto Sans KR" : "sans-serif",
+          padding: "60px 76px",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+          <div style={{ display: "flex", color: "#f2d06b", fontSize: 30, fontWeight: 700 }}>
+            01 · 순위 역전 · {cat.label}
+          </div>
+          <div style={{ display: "flex", color: "#a99e86", fontSize: 28, fontWeight: 700 }}>
+            AI의 참고서
+          </div>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            fontSize: 62,
+            fontWeight: 900,
+            lineHeight: 1.32,
+            marginTop: 56,
+          }}
+        >
+          {hook}
+        </div>
+        {faller && faller.afterPos > faller.beforePos && (
+          <div style={{ display: "flex", gap: 28, marginTop: 52, alignItems: "baseline" }}>
+            <span style={{ display: "flex", fontSize: 40, fontWeight: 700, color: "#a99e86" }}>
+              {faller.beforePos}위
+            </span>
+            <span style={{ display: "flex", fontSize: 40, color: "#f0a3a3" }}>→</span>
+            <span style={{ display: "flex", fontSize: 64, fontWeight: 900, color: "#f2d06b" }}>
+              {faller.afterPos}위
+            </span>
+            <span style={{ display: "flex", fontSize: 34, color: "#a99e86" }}>
+              {source.label} 인용 연결 {fmt(faller.cut)}건 제외
+            </span>
+          </div>
+        )}
+        <div style={{ display: "flex", color: "#a99e86", fontSize: 26, marginTop: "auto" }}>
+          지지량 = 최근 4주 인용 연결 기준 추정치 · 측정 주 {WEEK} · 출처: GenRank.com
+        </div>
+      </div>
+    ),
+    { width: 1200, height: 630, fonts: ogFonts(font) }
+  );
+}
+
+/** 업종 인텔리전스 카드: 집중도·겹침·취약도 핵심 수치. */
+async function intelCard(catKey: string | null) {
+  const cats = categories();
+  const cat = cats.find((c) => c.key === catKey) ?? cats[0];
+  const intel = categoryIntel(cat);
+  const metrics = [
+    {
+      k: "출처 집중도",
+      v: pct(intel.concentration.top3Share),
+      d: `상위 3개 출처 점유율 (${intel.concentration.top.map((t) => t.domain).join(", ")})`,
+    },
+    {
+      k: "AI 출처 겹침",
+      v: pct(intel.agreement.avgOverlap),
+      d: intel.agreement.minPair
+        ? `${intel.agreement.minPair.a} ↔ ${intel.agreement.minPair.b} 공통 ${intel.agreement.minPair.common}곳`
+        : "AI 6곳 평균",
+    },
+    {
+      k: "브랜드 취약도",
+      v: intel.mostVulnerable ? pct(intel.mostVulnerable.dependence) : "-",
+      d: intel.mostVulnerable
+        ? `${intel.mostVulnerable.name}, ${intel.mostVulnerable.topDomain} 의존도`
+        : "",
+    },
+  ];
+  const text =
+    `AI의 참고서 ${cat.label} 인텔리전스 편집국 메모 측정 주 ${WEEK} 출처: GenRank.com ` +
+    metrics.map((m) => `${m.k} ${m.v} ${m.d}`).join(" ") +
+    ` ${intel.memo[0] ?? ""}`;
+  const font = await loadKoreanFont(text);
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          background: "#f8f5ee",
+          color: "#171410",
+          fontFamily: font ? "Noto Sans KR" : "sans-serif",
+          padding: "56px 72px",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+          <div style={{ display: "flex", fontSize: 52, fontWeight: 900 }}>
+            {cat.label} 인텔리전스
+          </div>
+          <div style={{ display: "flex", color: "#b3261e", fontSize: 30, fontWeight: 700 }}>
+            편집국 메모
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 28, marginTop: 44 }}>
+          {metrics.map((m) => (
+            <div
+              key={m.k}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                flex: 1,
+                borderTop: "4px solid #171410",
+                paddingTop: 20,
+              }}
+            >
+              <div style={{ display: "flex", color: "#b3261e", fontSize: 26, fontWeight: 700 }}>
+                {m.k}
+              </div>
+              <div style={{ display: "flex", fontSize: 76, fontWeight: 900, marginTop: 8 }}>
+                {m.v}
+              </div>
+              <div style={{ display: "flex", color: "#57534a", fontSize: 24, marginTop: 8, lineHeight: 1.45 }}>
+                {m.d}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", color: "#57534a", fontSize: 26, marginTop: "auto" }}>
+          측정 주 {WEEK} · 출처: GenRank.com
+        </div>
+      </div>
+    ),
+    { width: 1200, height: 630, fonts: ogFonts(font) }
+  );
+}
+
+/** 홈 기본 카드: 핵심 숫자 3종. */
+async function homeCard() {
+  const diet = dietRows();
+  const totalAnswers = diet.reduce((a, d) => a + d.answers, 0);
+  const top = topDomains(1)[0];
+  const naver = diet.find((d) => d.name === "네이버 AI 브리핑");
+  const chatgpt = diet.find((d) => d.name === "ChatGPT");
+  const portal = (d?: (typeof diet)[number]) =>
+    d ? pct(d.shares.find((s) => s.type === "portal")?.share ?? 0) : "-";
+  const stats = [
+    { k: "이번 주 AI 답변", v: `${fmt(totalAnswers)}건` },
+    { k: "가장 많이 베낀 출처", v: top ? `${top.domain} ${fmt(top.responses)}회` : "-" },
+    { k: "포털 인용 비율", v: `네이버 AI ${portal(naver)} VS ChatGPT ${portal(chatgpt)}` },
+  ];
+  const text =
+    `AI의 참고서 AI는 어디서 베껴서 추천할까 순위가 아니라 순위를 떠받치는 배후를 봅니다 측정 주 ${WEEK} 출처: GenRank.com ` +
+    stats.map((s) => `${s.k} ${s.v}`).join(" ");
+  const font = await loadKoreanFont(text);
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          background: "#f8f5ee",
+          color: "#171410",
+          fontFamily: font ? "Noto Sans KR" : "sans-serif",
+          padding: "60px 76px",
+        }}
+      >
+        <div style={{ display: "flex", color: "#b3261e", fontSize: 30, fontWeight: 700 }}>
+          AI의 참고서 · 주간 측정 {WEEK} 주
+        </div>
+        <div style={{ display: "flex", fontSize: 84, fontWeight: 900, lineHeight: 1.18, marginTop: 30 }}>
+          AI는 어디서 베껴서 추천할까?
+        </div>
+        <div style={{ display: "flex", fontSize: 34, color: "#57534a", marginTop: 22 }}>
+          순위가 아니라, 순위를 떠받치는 배후를 봅니다.
+        </div>
+        <div style={{ display: "flex", gap: 32, marginTop: "auto" }}>
+          {stats.map((s) => (
+            <div
+              key={s.k}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                flex: 1,
+                borderTop: "3px solid #171410",
+                paddingTop: 16,
+              }}
+            >
+              <div style={{ display: "flex", color: "#8b8578", fontSize: 24, fontWeight: 700 }}>
+                {s.k}
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  fontSize: 33,
+                  fontWeight: 900,
+                  marginTop: 6,
+                  lineHeight: 1.3,
+                }}
+              >
+                {s.v}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ),
+    { width: 1200, height: 630, fonts: ogFonts(font) }
   );
 }

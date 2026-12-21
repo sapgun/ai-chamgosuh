@@ -2,14 +2,28 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { CategoryData } from "@/lib/data";
+import type { CategoryData, CategoryIntel } from "@/lib/data";
 import { fmt, pct } from "@/lib/data";
+import IntelMemo from "@/components/IntelMemo";
+import LinkDiagram from "@/components/LinkDiagram";
+import ShareButtons from "@/components/ShareButtons";
 
-export default function Explore({ cats, initialKey, week }: { cats: CategoryData[]; initialKey: string; week: string }) {
+export default function Explore({
+  cats,
+  intels,
+  initialKey,
+  week,
+}: {
+  cats: CategoryData[];
+  intels: CategoryIntel[];
+  initialKey: string;
+  week: string;
+}) {
   const router = useRouter();
   const [key, setKey] = useState(initialKey);
   const [off, setOff] = useState<Set<string>>(new Set());
   const cat = cats.find((c) => c.key === key) ?? cats[0];
+  const intel = intels.find((i) => i.key === key);
 
   const pick = (k: string) => {
     setKey(k);
@@ -51,6 +65,8 @@ export default function Explore({ cats, initialKey, week }: { cats: CategoryData
   }, [cat, off]);
 
   const maxDomain = Math.max(1, ...cat.domains.map((d) => d.responses));
+  const totalResponses = cat.domains.reduce((a, d) => a + d.responses, 0);
+  const top3Responses = cat.domains.slice(0, 3).reduce((a, d) => a + d.responses, 0);
   const topPages = cat.domains.flatMap((d) =>
     d.urls.map((u) => ({ ...u, domain: d.domain }))
   ).sort((a, b) => b.responses - a.responses).slice(0, 6);
@@ -73,13 +89,59 @@ export default function Explore({ cats, initialKey, week }: { cats: CategoryData
         ))}
       </div>
 
-      <section className="block" style={{ marginTop: 16 }}>
+      {intel && (
+        <section className="block" style={{ marginTop: 16 }}>
+          <h2>{cat.label} 인텔리전스</h2>
+          <p className="takeaway">
+            <span className="tk">얻는 것</span>
+            이 업종 AI 추천이 소수 출처에 얼마나 몰렸는지, AI끼리 얼마나 다르게 베끼는지,
+            어떤 브랜드가 취약한지 수치로 봅니다.
+          </p>
+          <IntelMemo intel={intel} week={week} />
+          <ShareButtons
+            text={
+              intel.memo[0]
+                ? `${intel.memo[0]} AI의 참고서 ${cat.label} 인텔리전스.`
+                : `${cat.label} AI 출처 인텔리전스, AI의 참고서.`
+            }
+            url={`/explore?cat=${cat.key}`}
+            cardUrl={`/api/og?type=intel&cat=${cat.key}`}
+            cardName={`인텔리전스-${cat.label}-${week}.png`}
+          />
+        </section>
+      )}
+
+      <section className="block">
+        <h2>출처가 브랜드를 떠받치는 연결</h2>
+        <p className="takeaway">
+          <span className="tk">얻는 것</span>
+          어떤 출처가 어떤 브랜드를 떠받치는지 연결선으로 봅니다. 굵은 선일수록 그 브랜드가
+          그 출처에 기대고 있습니다.
+        </p>
+        <p className="sub">
+          읽는 법: 왼쪽 출처에서 오른쪽 브랜드로 선이 이어집니다. 아래 출처 목록에서 하나를 끄면
+          그 선이 레드펜 점선으로 흐려집니다.
+        </p>
+        <LinkDiagram cat={cat} off={off} />
+        <p className="source-note">
+          최근 4주 출처-브랜드 인용 연결, 상위 출처 8곳·브랜드 8개 기준(GenRank.com 제외) ·
+          출처:{" "}
+          <a href="https://www.genrank.com" target="_blank" rel="noreferrer">GenRank.com</a>
+        </p>
+      </section>
+
+      <section className="block">
         <h2>{cat.nameKo}, AI가 베끼는 출처</h2>
         <p className="takeaway">
           <span className="tk">얻는 것</span>
           이 업종에서 AI가 실제로 인용하는 출처 순위와, 하나를 꺼보면 무슨 일이 생기는지 봅니다.
         </p>
-        <p className="sub">이번 주 답변에서 인용된 도메인 상위 {Math.min(12, cat.domains.length)}곳입니다.</p>
+        <p className="sub">
+          이번 주 답변에서 인용된 도메인 상위 {Math.min(12, cat.domains.length)}곳입니다.
+          {totalResponses > 0 &&
+            ` 상위 3곳이 수집된 인용 ${fmt(totalResponses)}회의 ${pct(top3Responses / totalResponses)}를 차지합니다.`}{" "}
+          막대 옆 비율은 수집된 도메인 {cat.domains.length}곳 인용 합계 기준입니다.
+        </p>
         <div>
           {cat.domains.length === 0 && <div className="empty">이번 주 인용 데이터가 없습니다.</div>}
           {cat.domains.slice(0, 12).map((d) => (
@@ -91,7 +153,11 @@ export default function Explore({ cats, initialKey, week }: { cats: CategoryData
               <span style={{ display: "flex", gap: 10, alignItems: "center" }}>
                 <span className="val num">
                   {fmt(d.responses)}회
-                  <small> AI {d.models}곳</small>
+                  <small>
+                    {" "}
+                    전체의 {totalResponses ? pct(d.responses / totalResponses) : "-"} · AI{" "}
+                    {d.models}곳
+                  </small>
                 </span>
                 <button className={`toggle-btn ${off.has(d.domain) ? "off" : ""}`} onClick={() => toggle(d.domain)}>
                   {off.has(d.domain) ? "꺼짐 · 켜기" : "끄면?"}
