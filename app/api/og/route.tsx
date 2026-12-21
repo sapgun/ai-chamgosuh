@@ -40,17 +40,17 @@ export async function GET(req: Request) {
           fontFamily: font ? "Noto Sans KR" : "sans-serif",
         }}
       >
-        <div style={{ color: "#b91c1c", fontSize: 34, fontWeight: 700 }}>
+        <div style={{ display: "flex", color: "#b91c1c", fontSize: 34, fontWeight: 700 }}>
           AI의 참고서 · 30초 출처 퀴즈
         </div>
-        <div style={{ fontSize: 190, fontWeight: 900, marginTop: 24 }}>
+        <div style={{ display: "flex", fontSize: 190, fontWeight: 900, marginTop: 24 }}>
           {score}/{total}
         </div>
-        <div style={{ fontSize: 56, fontWeight: 700 }}>{grade}</div>
-        <div style={{ fontSize: 34, color: "#57534e", marginTop: 28 }}>
+        <div style={{ display: "flex", fontSize: 56, fontWeight: 700 }}>{grade}</div>
+        <div style={{ display: "flex", fontSize: 34, color: "#57534e", marginTop: 28 }}>
           AI는 어디서 베껴서 추천할까?
         </div>
-        <div style={{ fontSize: 28, color: "#57534e", marginTop: 64 }}>
+        <div style={{ display: "flex", fontSize: 28, color: "#57534e", marginTop: 64 }}>
           측정 주 {WEEK} · 출처: GenRank.com
         </div>
       </div>
