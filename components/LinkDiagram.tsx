@@ -110,7 +110,7 @@ export default function LinkDiagram({
             onMouseEnter={() => setFocus(d.domain)}
             onMouseLeave={() => setFocus(null)}
           >
-            <span className="ll-name">{d.domain}</span>
+            <span className="ll-name" title={d.domain}>{d.domain}</span>
             <span className="ll-val num">{fmt(d.total)}</span>
           </button>
         ))}
@@ -123,7 +123,7 @@ export default function LinkDiagram({
             onMouseEnter={() => setFocus(b.id)}
             onMouseLeave={() => setFocus(null)}
           >
-            <span className="ll-name">{b.name}</span>
+            <span className="ll-name" title={b.name}>{b.name}</span>
             <span className="ll-val num">{fmt(b.total)}</span>
           </button>
         ))}
