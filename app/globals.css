@@ -1035,3 +1035,64 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   a { text-decoration: none; color: inherit; }
   @page { margin: 18mm 16mm; }
 }
+
+/* ---- 깊이 가시화: 규모 바 · 근거 드릴다운 · 지형도 · 편집국 노트 · 업종 심층 ---- */
+.scale-bar {
+  margin: 10px 0 0; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--ink-2); line-height: 1.7;
+}
+.scale-bar a { color: var(--accent); text-underline-offset: 3px; }
+.evidence { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 4px; }
+.evidence summary {
+  cursor: pointer; list-style: none; padding: 12px 2px; min-height: 44px;
+  font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--accent); -webkit-tap-highlight-color: transparent;
+}
+.evidence summary::-webkit-details-marker { display: none; }
+.evidence summary::before { content: "▸ "; }
+.evidence[open] summary::before { content: "▾ "; }
+.evidence .fig-caption { margin-top: 12px; }
+.evidence .fig-caption a { color: var(--accent); text-underline-offset: 3px; }
+.evidence-dark { border-top-color: var(--panel-line); }
+.evidence-dark summary { color: var(--hl); }
+.evidence-dark .fig-caption { color: var(--panel-ink-2); }
+.evidence-dark .fig-caption a { color: var(--hl); }
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -20px; padding: 0 20px; }
+.evidence-table { min-width: 560px; }
+.evidence-table td { overflow-wrap: anywhere; }
+.evidence-url { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; line-height: 1.45; }
+.evidence-small { color: var(--ink-3); font-size: 12px; }
+.tracking-line {
+  margin: 18px 0 0; font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+  letter-spacing: 0.02em; color: var(--ink-2); line-height: 1.75;
+}
+.editorial-notes { margin-top: 26px; border-top: 3px double var(--ink); padding-top: 18px; }
+.notes-head { font-family: var(--font-serif); font-weight: 900; font-size: 19px; margin: 0 0 6px; letter-spacing: -0.02em; }
+.notes-head::after { content: "."; color: var(--accent); }
+.note-item { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.note-item:last-child { border-bottom: none; }
+.note-meta { font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; color: var(--accent); margin: 0; }
+.note-item h4 { font-family: var(--font-serif); font-weight: 900; font-size: 17.5px; line-height: 1.45; margin: 6px 0 10px; letter-spacing: -0.015em; }
+.note-item p { font-size: 15px; line-height: 1.8; color: var(--ink-2); margin: 0 0 10px; font-variant-numeric: tabular-nums; }
+.cat-card-main { display: block; text-decoration: none; }
+.cat-insight { font-size: 13.5px; line-height: 1.65; color: var(--ink-2); margin: 10px 0 0; }
+.cat-card-links { display: flex; gap: 16px; margin-top: 12px; font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+.cat-card-links a { color: var(--accent); text-underline-offset: 3px; padding: 8px 0; }
+.industry-insight { margin-top: 18px; }
+.checklist { list-style: none; margin: 0; padding: 0; counter-reset: chk; }
+.checklist li {
+  counter-increment: chk; position: relative; padding: 16px 0 16px 44px;
+  border-bottom: 1px solid var(--line);
+}
+.checklist li:last-child { border-bottom: none; }
+.checklist li::before {
+  content: counter(chk, decimal-leading-zero); position: absolute; left: 0; top: 18px;
+  font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--accent);
+}
+.checklist b { display: block; font-family: var(--font-serif); font-weight: 900; font-size: 16.5px; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.checklist span { display: block; font-size: 14px; line-height: 1.7; color: var(--ink-2); margin-top: 4px; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) {
+  .cat-grid { grid-template-columns: 1fr; }
+  .evidence-table { min-width: 520px; }
+}

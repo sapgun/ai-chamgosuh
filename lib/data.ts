@@ -1,5 +1,5 @@
 import { SNAPSHOTS } from "@/data/snapshots";
-import regionalData from "@/data/regional-2026-12-20.json";
+import { REGIONAL as regionalData } from "@/data/regional";
 import type { IndexData, IndexDomain, IndexBrand } from "@/lib/index-search";
 
 const snapshot = SNAPSHOTS[0];

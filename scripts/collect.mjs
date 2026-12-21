@@ -11,7 +11,7 @@
  *   node scripts/collect.mjs --via-helper   # 로컬 Secure Vault 헬퍼 경유 (키를 다루지 않음)
  *
  * 키는 환경변수로만 읽는다. 코드·파일·로그에 키를 남기지 않는다.
- * 호출 수: 1 + 10*4 = 41건 (한도 분당 30 / 하루 1,000 / 한 달 10,000 안쪽).
+ * 호출 수: 전체 1 + 업종 10*4 + 지역 1 + 5*2 = 약 52건 (한도 분당 30 / 하루 1,000 / 한 달 10,000 안쪽).
  * 결과: data/snapshot-<week_start>.json
  */
 import { execFileSync } from "node:child_process";
@@ -43,14 +43,15 @@ let calls = 0;
 const viaHelper = process.argv.includes("--via-helper");
 
 async function get(path, attempt = 0) {
-  calls += 1;
   try {
     return await getOnce(path);
   } catch (e) {
     const msg = String(e.message || e);
-    if ((msg.includes("429") || msg.includes("Too Many")) && attempt < 4) {
-      const wait = 20000 * (attempt + 1);
-      console.log(`한도 대기 ${wait / 1000}초 후 재시도: ${path}`);
+    const rateLimited = msg.includes("429") || msg.includes("Too Many");
+    const transient = /fetch failed|ECONNRESET|ETIMEDOUT|HTTP 5\d\d/.test(msg);
+    if ((rateLimited || transient) && attempt < 4) {
+      const wait = (rateLimited ? 20000 : 5000) * (attempt + 1);
+      console.log(`대기 ${wait / 1000}초 후 재시도 (${attempt + 1}/4): ${path}`);
       await sleep(wait);
       return get(path, attempt + 1);
     }
@@ -134,6 +135,7 @@ async function collectRegional(week) {
       1
     )
   );
+  writeRegionalRegistry();
   console.log(`지역 데이터 완료: ${out}`);
 }
 
@@ -159,7 +161,34 @@ export const SNAPSHOTS: any[] = [${files.map((_, i) => `snapshot${i}`).join(", "
   console.log(`스냅샷 레지스트리 갱신: ${files.join(", ")}`);
 }
 
+/** data/regional-*.json 중 최신 파일을 가리키는 레지스트리를 다시 쓴다 */
+function writeRegionalRegistry() {
+  const files = readdirSync(join(ROOT, "data"))
+    .filter((f) => /^regional-\d{4}-\d{2}-\d{2}\.json$/.test(f))
+    .sort()
+    .reverse();
+  if (!files.length) return;
+  const body = `/**
+ * 지역 데이터 레지스트리 (최신 주가 앞).
+ * 새 측정 주를 수집하면 scripts/collect.mjs 가 이 파일을 다시 쓴다.
+ */
+import regional0 from "./${files[0]}";
+
+export const REGIONAL: any = regional0;
+`;
+  writeFileSync(join(ROOT, "data", "regional.ts"), body);
+  console.log(`지역 레지스트리 갱신: ${files[0]}`);
+}
+
 async function main() {
+  if (process.argv.includes("--dry-run")) {
+    console.log(
+      `수집 준비 확인: 업종 패널 ${PANEL.length}개, 지역 패널 ${REGIONAL_PANEL.length}개, ` +
+        `예상 API 호출 약 ${1 + PANEL.length * 4 + 1 + REGIONAL_PANEL.length * 2}건, ` +
+        `경로 ${viaHelper ? "Secure Vault 헬퍼" : "환경변수 키"}`
+    );
+    return;
+  }
   mkdirSync(join(ROOT, "data"), { recursive: true });
   const sources = await get("/sources?language=ko");
   const week = sources.week_start;

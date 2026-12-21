@@ -6,3 +6,4 @@ node_modules/
 data/.tmp-response.json
 .vercel
 .env*
+tsconfig.tsbuildinfo

@@ -13,6 +13,7 @@ import {
   indexData,
 } from "@/lib/data";
 import { searchIndex, indexHeadline } from "@/lib/index-search";
+import { industryInsight } from "@/lib/atlas";
 
 export const runtime = "edge";
 
@@ -47,6 +48,9 @@ export async function GET(req: Request) {
   }
   if (type === "index") {
     return indexCard(searchParams.get("q") ?? "");
+  }
+  if (type === "industry") {
+    return industryCard(searchParams.get("cat"));
   }
   const score = Math.max(0, Math.min(10, Number(searchParams.get("score")) || 0));
   const total = Math.max(1, Math.min(10, Number(searchParams.get("total")) || 5));
@@ -468,6 +472,77 @@ async function indexCard(q: string) {
         </div>
         <div style={{ display: "flex", color: "#8b8578", fontSize: 26, marginTop: "auto" }}>
           측정 주 {WEEK} · 출처: GenRank.com · 우리 도메인도 찾아보기
+        </div>
+      </div>
+    ),
+    { width: 1200, height: 630, fonts: ogFonts(font) }
+  );
+}
+
+/** 업종 심층 카드: 업종 고유 인사이트 한 줄과 지표 3종. */
+async function industryCard(catKey: string | null) {
+  const cats = categories();
+  const cat = cats.find((c) => c.key === catKey) ?? cats[0];
+  const intel = categoryIntel(cat);
+  const insight = industryInsight(cat);
+  const metrics = [
+    { k: "출처 집중도", v: pct(intel.concentration.top3Share) },
+    { k: "AI 간 공통 출처율", v: pct(intel.agreement.avgOverlap) },
+    {
+      k: "출처 이탈 리스크",
+      v: intel.mostVulnerable ? pct(intel.mostVulnerable.dependence) : "-",
+    },
+  ];
+  const text =
+    `AI의 참고서 업종 심층 ${cat.label} AI는 뭘 보고 추천할까 측정 주 ${WEEK} 출처: GenRank.com ${insight} ` +
+    metrics.map((m) => `${m.k} ${m.v}`).join(" ");
+  const font = await loadKoreanFont(text);
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          flexDirection: "column",
+          background: "#f8f5ee",
+          color: "#171410",
+          fontFamily: font ? "Noto Sans KR" : "sans-serif",
+          padding: "52px 72px",
+        }}
+      >
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
+          <div style={{ display: "flex", color: "#b3261e", fontSize: 29, fontWeight: 700 }}>
+            업종 심층 · {cat.label}
+          </div>
+          <div style={{ display: "flex", color: "#8b8578", fontSize: 28, fontWeight: 700 }}>
+            AI의 참고서
+          </div>
+        </div>
+        <div style={{ display: "flex", fontSize: 54, fontWeight: 900, lineHeight: 1.3, marginTop: 34 }}>
+          {insight}
+        </div>
+        <div style={{ display: "flex", gap: 32, marginTop: "auto" }}>
+          {metrics.map((m) => (
+            <div
+              key={m.k}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                flex: 1,
+                borderTop: "3px solid #171410",
+                paddingTop: 14,
+              }}
+            >
+              <div style={{ display: "flex", color: "#8b8578", fontSize: 23, fontWeight: 700 }}>
+                {m.k}
+              </div>
+              <div style={{ display: "flex", fontSize: 44, fontWeight: 900, marginTop: 4 }}>{m.v}</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", color: "#8b8578", fontSize: 24, marginTop: 22 }}>
+          측정 주 {WEEK} · 출처: GenRank.com
         </div>
       </div>
     ),

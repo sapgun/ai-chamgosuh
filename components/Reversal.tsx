@@ -270,6 +270,24 @@ export default function Reversal({
         </div>
       </div>
 
+      {intel && (
+        <details className="evidence evidence-dark">
+          <summary>
+            근거 {fmt(intel.concentration.totalLinks)}건 보기 — {cat.label} 연결의 출처 구성
+          </summary>
+          <p className="fig-caption">
+            최근 4주 출처-브랜드 연결 {fmt(intel.concentration.totalLinks)}건, 수집된 출처{" "}
+            {intel.concentration.domainCount}곳 기준(GenRank.com 제외). 상위 출처는{" "}
+            {intel.concentration.top
+              .map((t) => `${t.domain} ${Math.round(t.share * 100)}%`)
+              .join(", ")}{" "}
+            순입니다. 이번 주 표본은 AI 1곳당 답변 {intel.answersPerAi}건
+            {intel.answersPerAi <= 8 ? "으로 작아 방향으로만 읽어주세요" : ""}. 전체 분포는{" "}
+            <a href="#atlas">데이터 지형도</a>에 공개했습니다.
+          </p>
+        </details>
+      )}
+
       {intel && <IntelMemo intel={intel} week={week} />}
 
       <ShareButtons

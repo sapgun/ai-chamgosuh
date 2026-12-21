@@ -23,6 +23,14 @@ import { indexHeadline } from "@/lib/index-search";
 import PrescriptionCard from "@/components/Prescription";
 import Motion from "@/components/Motion";
 import { RegionMap, TakeawayFig, Waffle } from "@/components/Figures";
+import {
+  atlasData,
+  categoryEvidence,
+  industryPath,
+  overallEvidence,
+  trackingState,
+} from "@/lib/atlas";
+import { EDITORIAL_NOTES } from "@/lib/notes";
 
 /** 역전 상태 공유 URL(?cat=&off=)이면 그 장면의 훅 문장과 OG 카드가 뜬다. */
 export async function generateMetadata({
@@ -72,6 +80,9 @@ export default async function Home({
   const totalAnswers = diet.reduce((a, d) => a + d.answers, 0);
   const regions = regional();
   const diff = weeklyDiff();
+  const atlas = atlasData();
+  const tracking = trackingState();
+  const overallEv = overallEvidence(10);
 
   return (
     <>
@@ -88,6 +99,18 @@ export default async function Home({
           </span>
           <span className="hero-meta-item">GenRank.com</span>
         </div>
+        <p className="scale-bar num">
+          AI {atlas.aiCount}곳 · 답변 {fmt(atlas.totalAnswers)}건 전수 집계 · 업종{" "}
+          {atlas.categoryCount}개 · 추적 {tracking.count}주차({WEEK} 주) ·{" "}
+          <a href="#atlas">데이터 지형도</a> · <Link href="/paper">방법론 페이퍼</Link> ·{" "}
+          <a
+            href="https://github.com/sapgun/ai-chamgosuh"
+            target="_blank"
+            rel="noreferrer"
+          >
+            수집기 코드
+          </a>
+        </p>
         <div className="hero-grid">
           <h1>
             AI는 뭘 보고
@@ -263,6 +286,48 @@ export default async function Home({
             ))}
           </div>
         </div>
+        <details className="evidence">
+          <summary>
+            근거 {fmt(atlas.totalAnswers)}건 보기 — AI별 답변 수와 출처 인용률
+          </summary>
+          <div className="table-scroll">
+            <table className="shake-table evidence-table">
+              <thead>
+                <tr>
+                  <th>AI</th>
+                  <th>답변</th>
+                  <th>출처 인용률</th>
+                  <th>포털 인용</th>
+                  <th>주로 인용한 타입</th>
+                </tr>
+              </thead>
+              <tbody>
+                {atlas.ais.map((a) => (
+                  <tr key={a.name}>
+                    <td>
+                      <b>{a.name}</b>
+                    </td>
+                    <td className="num">{fmt(a.answers)}건</td>
+                    <td className="num">{pct(a.citedRate, 1)}</td>
+                    <td className="num">{pct(a.portalShare, 1)}</td>
+                    <td>
+                      {a.topType} <span className="num">{pct(a.topShare)}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="fig-caption">
+            전체 답변 {fmt(atlas.totalAnswers)}건 중 출처가 인용된 답변은{" "}
+            {fmt(atlas.citedAnswers)}건({pct(atlas.citedRate, 1)})입니다. 타입별 인용 합계는{" "}
+            {atlas.typeTotals
+              .slice(0, 4)
+              .map((t) => `${t.label} ${fmt(t.responses)}회`)
+              .join(", ")}{" "}
+            순입니다.
+          </p>
+        </details>
         <p className="source-note">
           측정 주 {WEEK} · 출처:{" "}
           <a href="https://www.genrank.com" target="_blank" rel="noreferrer">
@@ -361,6 +426,23 @@ export default async function Home({
             여기서 비교합니다.
           </div>
         )}
+        <p className="tracking-line num">
+          추적 상태: 스냅샷 {tracking.count}개({tracking.weeks.join(", ")}) · 다음 측정 주{" "}
+          {tracking.nextWeek} 주 수집 예정 · 수집기는 매주 돌아 스냅샷을 쌓고, 2개 이상이면 위
+          변동 비교가 자동으로 켜집니다.
+        </p>
+        <div className="editorial-notes">
+          <h3 className="notes-head">편집국 주간 변화 노트</h3>
+          {EDITORIAL_NOTES.map((n) => (
+            <article key={n.week} className="note-item">
+              <p className="note-meta num">{n.week} 주 관측</p>
+              <h4>{n.title}</h4>
+              {n.body.map((p) => (
+                <p key={p.slice(0, 24)}>{p}</p>
+              ))}
+            </article>
+          ))}
+        </div>
         <p className="source-note">
           출처:{" "}
           <a href="https://www.genrank.com" target="_blank" rel="noreferrer">
@@ -410,6 +492,42 @@ export default async function Home({
             ))}
           </ol>
         </div>
+        <details className="evidence">
+          <summary>
+            근거 {fmt(atlas.top50Responses)}회 보기 — 상위 10곳의 AI별 인용 횟수
+          </summary>
+          <div className="table-scroll">
+            <table className="shake-table evidence-table">
+              <thead>
+                <tr>
+                  <th>도메인</th>
+                  <th>인용</th>
+                  {overallEv[0]?.byAi.map((m) => <th key={m.ai}>{m.ai}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {overallEv.map((e) => (
+                  <tr key={e.domain}>
+                    <td>
+                      <b>{e.domain}</b>
+                    </td>
+                    <td className="num">{fmt(e.responses)}회</td>
+                    {e.byAi.map((m) => (
+                      <td key={m.ai} className="num">
+                        {fmt(m.responses)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="fig-caption">
+            전체 상위 50개 도메인 인용 합계 {fmt(atlas.top50Responses)}회 중 1위 한 곳이{" "}
+            {pct(atlas.top1ShareOfTop50)}, 상위 3곳이 {pct(atlas.top3ShareOfTop50)}, 상위 10곳이{" "}
+            {pct(atlas.top10ShareOfTop50)}를 차지합니다.
+          </p>
+        </details>
         <p className="source-note">
           측정 주 {WEEK} · 출처:{" "}
           <a href="https://www.genrank.com" target="_blank" rel="noreferrer">
@@ -431,29 +549,37 @@ export default async function Home({
         <div className="cat-grid">
           {cats.map((c) => {
             const intel = intels.find((i) => i.key === c.key);
+            const ac = atlas.cats.find((a) => a.key === c.key);
             return (
-              <Link key={c.key} href={`/explore?cat=${c.key}`} className="cat-card">
-                <div className="t">{c.label}</div>
-                <div className="d">{c.nameKo}</div>
-                <div className="top">
-                  1위 출처 <b>{c.domains[0]?.domain ?? "-"}</b>
-                </div>
-                {intel && (
-                  <div className="cat-intel num">
-                    <span>
-                      집중도 <b>{pct(intel.concentration.top3Share)}</b>
-                    </span>
-                    <span>
-                      AI 간 공통 출처율 <b>{pct(intel.agreement.avgOverlap)}</b>
-                    </span>
-                    {intel.mostVulnerable && (
-                      <span>
-                        이탈 리스크 <b>{pct(intel.mostVulnerable.dependence)}</b>
-                      </span>
-                    )}
+              <div key={c.key} className="cat-card">
+                <Link href={industryPath(c.key)} className="cat-card-main">
+                  <div className="t">{c.label} 심층 →</div>
+                  <div className="d">{c.nameKo}</div>
+                  <div className="top">
+                    1위 출처 <b>{c.domains[0]?.domain ?? "-"}</b>
                   </div>
-                )}
-              </Link>
+                  {ac && <p className="cat-insight">{ac.insight}</p>}
+                  {intel && (
+                    <div className="cat-intel num">
+                      <span>
+                        집중도 <b>{pct(intel.concentration.top3Share)}</b>
+                      </span>
+                      <span>
+                        AI 간 공통 출처율 <b>{pct(intel.agreement.avgOverlap)}</b>
+                      </span>
+                      {intel.mostVulnerable && (
+                        <span>
+                          이탈 리스크 <b>{pct(intel.mostVulnerable.dependence)}</b>
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </Link>
+                <div className="cat-card-links">
+                  <Link href={`/explore?cat=${c.key}`}>연결 탐색</Link>
+                  <Link href={`/prescription?cat=${c.key}`}>공략 노트</Link>
+                </div>
+              </div>
             );
           })}
         </div>
@@ -466,6 +592,113 @@ export default async function Home({
             30초 출처 퀴즈 해보기 →
           </Link>
         </div>
+      </section>
+
+      <section className="block" id="atlas">
+        <h2>
+          <span className="sec-index">부록 · 데이터 지형도</span>
+          대표 예시 뒤의 전체 지형
+        </h2>
+        <p className="takeaway">
+          <span className="tk">핵심</span>
+          이 지면의 예시는 AI {atlas.aiCount}곳 답변 {fmt(atlas.totalAnswers)}건 전수 집계에서
+          뽑았습니다. 전체 분포를 그대로 공개합니다.
+        </p>
+        <p className="sub num">
+          측정 주 {WEEK} · 답변 {fmt(atlas.totalAnswers)}건 중 출처 인용{" "}
+          {fmt(atlas.citedAnswers)}건({pct(atlas.citedRate, 1)}) · 업종 패널{" "}
+          {atlas.categoryCount}개 · 색인 수록 도메인 {fmt(atlas.domainPool)}곳 · 브랜드{" "}
+          {fmt(atlas.brandPool)}개 · 최근 4주 출처-브랜드 연결 {fmt(atlas.linkTotal)}건 · 추적{" "}
+          {tracking.count}주차. 집계 파일은 <a href="/atlas.json">JSON</a>과{" "}
+          <a href="/atlas.csv">CSV</a>로 받을 수 있습니다.
+        </p>
+        <div className="table-scroll">
+          <table className="shake-table evidence-table">
+            <thead>
+              <tr>
+                <th>업종</th>
+                <th>AI 1곳당 답변</th>
+                <th>인용 도메인</th>
+                <th>브랜드</th>
+                <th>연결(4주)</th>
+                <th>1위 출처</th>
+                <th>집중도</th>
+                <th>공통 출처율</th>
+              </tr>
+            </thead>
+            <tbody>
+              {atlas.cats.map((c) => (
+                <tr key={c.key}>
+                  <td>
+                    <Link href={industryPath(c.key)}>
+                      <b>{c.label}</b>
+                    </Link>
+                  </td>
+                  <td className="num">{c.answersPerAi}건</td>
+                  <td className="num">{c.domainCount}곳</td>
+                  <td className="num">{c.brandCount}개</td>
+                  <td className="num">{fmt(c.linkCount)}건</td>
+                  <td>{c.topDomain}</td>
+                  <td className="num">{pct(c.concentrationTop3)}</td>
+                  <td className="num">{pct(c.agreementAvg)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {cats.map((c) => {
+          const ev = categoryEvidence(c, 5);
+          const ac = atlas.cats.find((a) => a.key === c.key);
+          return (
+            <details className="evidence" key={c.key}>
+              <summary>
+                {c.label} 근거 {ac ? fmt(ac.linkCount) : ""}건 보기 — 상위 인용 도메인과 AI별
+                인용
+              </summary>
+              <div className="table-scroll">
+                <table className="shake-table evidence-table">
+                  <thead>
+                    <tr>
+                      <th>도메인</th>
+                      <th>인용</th>
+                      {ev[0]?.byAi.map((m) => <th key={m.ai}>{m.ai}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ev.map((e) => (
+                      <tr key={e.domain}>
+                        <td>
+                          <b>{e.domain}</b>
+                        </td>
+                        <td className="num">{fmt(e.responses)}회</td>
+                        {e.byAi.map((m) => (
+                          <td key={m.ai} className="num">
+                            {m.responses}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="fig-caption">
+                {ac?.insight}{" "}
+                <Link href={industryPath(c.key)}>{c.label} 심층 페이지 →</Link>
+              </p>
+            </details>
+          );
+        })}
+        <p className="source-note">
+          측정 주 {WEEK} · 출처:{" "}
+          <a href="https://www.genrank.com" target="_blank" rel="noreferrer">
+            GenRank.com
+          </a>{" "}
+          · 지표 정의와 표본 한계는 <Link href="/paper">방법론 페이퍼</Link>, 수집 코드는{" "}
+          <a href="https://github.com/sapgun/ai-chamgosuh" target="_blank" rel="noreferrer">
+            GitHub 공개 레포
+          </a>
+          에 있습니다.
+        </p>
       </section>
 
       <IndexSearch data={indexData()} initialQuery={initialQuery} />
