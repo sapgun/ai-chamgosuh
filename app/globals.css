@@ -1160,3 +1160,13 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   .ti-body b { font-size: 17.5px; }
   .pen-note { font-size: 13.5px; margin-top: 6px; }
 }
+/* 시안 적용 검수 수정: 모바일 마스트헤드 한 줄 유지, 레드펜 밑줄 위치 */
+.topbar nav a { white-space: nowrap; }
+.hero h1 .hl { background-position: 0 88%; background-size: 100% 0.065em; padding-bottom: 0; }
+@media (max-width: 640px) {
+  .brand { gap: 8px; }
+  .brand-name { font-size: 18px; }
+  .brand-meta { padding-left: 8px; }
+  .brand-en { font-size: 10.5px; }
+  .topbar nav { gap: 9px; font-size: 11px; }
+}
