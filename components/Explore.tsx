@@ -82,7 +82,7 @@ export default function Explore({ cats, initialKey, week }: { cats: CategoryData
             <div key={d.domain} className={`bar-row ${off.has(d.domain) ? "off" : ""}`}>
               <span className="label">
                 {d.domain}
-                <span className="tag" style={{ boxShadow: `inset 3px 0 0 ${d.color}` }}>{d.typeLabel}</span>
+                <span className="tag" style={{ background: `color-mix(in srgb, ${d.color} 16%, transparent)`, color: d.color }}>{d.typeLabel}</span>
               </span>
               <span style={{ display: "flex", gap: 10, alignItems: "center" }}>
                 <span className="val num">

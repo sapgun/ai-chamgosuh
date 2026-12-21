@@ -216,7 +216,7 @@ export default function Home() {
                 <span className={`rank num ${i < 3 ? "top" : ""}`}>{i + 1}</span>
                 <span className="name">
                   {d.domain}
-                  <span className="tag" style={{ marginLeft: 8, boxShadow: `inset 3px 0 0 ${d.color}` }}>
+                  <span className="tag" style={{ marginLeft: 8, background: `color-mix(in srgb, ${d.color} 16%, transparent)`, color: d.color }}>
                     {d.typeLabel}
                   </span>
                 </span>

@@ -243,7 +243,7 @@ section.block > .sub { color: var(--ink-2); margin: 0 0 24px; font-size: 15px; m
 .empty-note { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 22px 4px; color: var(--ink-2); font-size: 15px; }
 
 /* ---- 순위 역전: 시그니처 패널 ---- */
-.reversal { margin-top: 64px; }
+.reversal { margin-top: 64px; scroll-margin-top: 72px; }
 .reversal-hook { font-size: clamp(25px, 5.8vw, 36px); line-height: 1.3; margin: 0 0 10px; font-weight: 900; letter-spacing: -0.02em; }
 .reversal .sub { color: var(--ink-2); margin: 0 0 6px; font-size: 15px; max-width: 620px; }
 .source-switches { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 16px; }
