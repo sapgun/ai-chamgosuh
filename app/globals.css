@@ -802,22 +802,22 @@ a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation
   .topbar { padding: 10px 16px 8px; }
   .brand { font-size: 18px; }
   .topbar nav { gap: 12px; font-size: 11.5px; }
-  .hero { padding-top: 18px; }
+  .hero { padding-top: 14px; }
   .hero-meta-row {
     flex-wrap: nowrap; gap: 6px; padding-bottom: 7px;
     font-size: 10px; letter-spacing: 0; line-height: 1.35;
   }
   .hero-meta-optional { display: none; }
   .hero:not(.hero-sub) h1 {
-    font-size: clamp(36px, 10vw, 46px); line-height: 1.06; margin-top: 16px;
+    font-size: clamp(34px, 9.6vw, 44px); line-height: 1.05; margin-top: 14px;
   }
-  .hero-side { margin-top: 14px; }
-  .hero p.lede { font-size: 15.5px; line-height: 1.58; }
-  .hero-cta { gap: 12px; margin-top: 16px; }
+  .hero-side { margin-top: 12px; }
+  .hero p.lede { font-size: 15px; line-height: 1.52; }
+  .hero-cta { gap: 12px; margin-top: 14px; }
   .hero-cta .btn { padding: 11px 18px; font-size: 14.5px; }
   .hero-cta .text-link { font-size: 14.5px; }
-  .takeaway-index { margin-top: 22px; }
-  .ti-head { flex-wrap: nowrap; padding: 9px 0 2px; }
+  .takeaway-index { margin-top: 18px; }
+  .ti-head { flex-wrap: nowrap; padding: 7px 0 1px; }
   .ti-head-main { font-size: 18px; white-space: nowrap; }
   .ti-head-sub { display: none; }
   .ti-item { gap: 10px; padding: 10px 2px; }
