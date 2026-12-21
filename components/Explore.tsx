@@ -75,6 +75,10 @@ export default function Explore({ cats, initialKey, week }: { cats: CategoryData
 
       <section className="block" style={{ marginTop: 16 }}>
         <h2>{cat.nameKo}, AI가 베끼는 출처</h2>
+        <p className="takeaway">
+          <span className="tk">얻는 것</span>
+          이 업종에서 AI가 실제로 인용하는 출처 순위와, 하나를 꺼보면 무슨 일이 생기는지 봅니다.
+        </p>
         <p className="sub">이번 주 답변에서 인용된 도메인 상위 {Math.min(12, cat.domains.length)}곳입니다.</p>
         <div>
           {cat.domains.length === 0 && <div className="empty">이번 주 인용 데이터가 없습니다.</div>}
@@ -107,6 +111,10 @@ export default function Explore({ cats, initialKey, week }: { cats: CategoryData
 
       <section className="block">
         <h2>{off.size ? "출처를 끄면 흔들리는 브랜드" : "브랜드를 떠받치는 출처 지지량"}</h2>
+        <p className="takeaway">
+          <span className="tk">얻는 것</span>
+          어떤 브랜드가 어느 출처에 기대고 있는지, 지지량 숫자로 확인합니다.
+        </p>
         <p className="sub">
           {off.size
             ? `${[...off].join(", ")} 인용이 사라진다고 가정하고 다시 계산했습니다. 최근 4주 출처-브랜드 연결 기준입니다.`
@@ -165,6 +173,10 @@ export default function Explore({ cats, initialKey, week }: { cats: CategoryData
       {topPages.length > 0 && (
         <section className="block">
           <h2>AI가 실제로 베낀 페이지</h2>
+          <p className="takeaway">
+            <span className="tk">얻는 것</span>
+            AI가 실제로 베낀 페이지 원문입니다. 어떤 글이 인용되는지 눈으로 봅니다.
+          </p>
           <p className="sub">이번 주 {cat.label} 답변에 인용된 대표 페이지입니다.</p>
           <div>
             <ol className="domain-list">

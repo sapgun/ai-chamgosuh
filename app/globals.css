@@ -148,6 +148,66 @@ main { max-width: 920px; margin: 0 auto; padding: 0 20px 88px; }
 .stat .v .vs { font-size: 0.46em; color: var(--accent); margin: 0 5px; font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.06em; }
 .stat .d { font-size: 13px; color: var(--ink-2); margin-top: 5px; line-height: 1.5; }
 
+/* ---- 얻어가는 것 목차: 신문 기사 요약·목차 문법, 알약 카드 금지 ---- */
+.takeaway-index { margin-top: 38px; border-top: 3px double var(--ink); }
+.ti-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap;
+  padding: 12px 0 4px;
+}
+.ti-head-main { font-family: var(--font-serif); font-weight: 900; font-size: 19px; letter-spacing: -0.02em; }
+.ti-head-main::after { content: "."; color: var(--accent); }
+.ti-head-sub {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.03em;
+  color: var(--accent); text-transform: uppercase;
+}
+.ti-items { display: grid; grid-template-columns: 1fr; }
+.ti-item {
+  display: flex; align-items: baseline; gap: 14px;
+  padding: 13px 2px; text-decoration: none;
+  border-bottom: 1px solid var(--line);
+  transition: background-color 150ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.ti-item:last-child { border-bottom: none; }
+@media (hover: hover) {
+  .ti-item:hover { background: color-mix(in srgb, var(--card) 70%, transparent); }
+  .ti-item:hover .ti-body b { color: var(--accent); }
+  .ti-item:hover .ti-arrow { transform: translateX(4px); color: var(--accent); }
+}
+.ti-item:active { transform: scale(0.99); }
+.ti-no {
+  font-family: var(--font-mono); font-weight: 600; font-size: 13px; color: var(--accent);
+  flex: none; width: 26px;
+}
+.ti-body { flex: 1; min-width: 0; }
+.ti-body b {
+  display: block; font-family: var(--font-serif); font-weight: 900; font-size: 17.5px;
+  letter-spacing: -0.015em; line-height: 1.35; transition: color 150ms var(--ease-out);
+}
+.ti-body span { display: block; font-size: 13.5px; color: var(--ink-2); line-height: 1.55; margin-top: 2px; }
+.ti-arrow {
+  flex: none; font-weight: 700; color: var(--ink-3);
+  transition: transform 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+@media (min-width: 860px) {
+  .ti-items { grid-template-columns: repeat(3, 1fr); }
+  .ti-item { border-bottom: none; padding: 14px 22px 16px 0; align-items: flex-start; }
+  .ti-item + .ti-item { border-left: 1px solid var(--line); padding-left: 22px; }
+  .ti-arrow { display: none; }
+}
+
+/* 섹션 takeaway: 여백 메모처럼 레드펜 룰 + 한 문장 */
+.takeaway {
+  border-left: 3px solid var(--accent); padding: 2px 0 2px 14px;
+  margin: 0 0 14px; font-size: 15.5px; line-height: 1.65; color: var(--ink);
+  max-width: 640px; font-variant-numeric: tabular-nums;
+}
+.takeaway .tk {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--accent); margin-right: 9px; white-space: nowrap;
+}
+section.block[id] { scroll-margin-top: 76px; }
+
 /* ---- 섹션 리듬: 인덱스 번호 + 이중 괘선 ---- */
 section.block { margin-top: 84px; }
 section.block > h2, .reversal-hook {
@@ -433,5 +493,5 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
   .switch-thumb, .switch-track { transition: none; }
   .reversal-name .delta-badge { animation: none; }
   .btn:active, .chip:active, .cat-card:active, .quiz-opt:active:not(:disabled),
-  .switch-btn:active, .toggle-btn:active { transform: none; }
+  .switch-btn:active, .toggle-btn:active, .ti-item:active { transform: none; }
 }

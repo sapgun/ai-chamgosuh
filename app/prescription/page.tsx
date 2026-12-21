@@ -45,6 +45,10 @@ export default async function PrescriptionPage({
           업종마다 AI가 베끼는 출처가 다릅니다. 이번 주 실제 인용 데이터로 AI별 공략 1순위와
           빈틈 출처를 뽑았습니다.
         </p>
+        <p className="takeaway" style={{ marginTop: 18 }}>
+          <span className="tk">얻는 것</span>
+          이 업종에서 AI별로 어디에 올려야 추천에 닿는지, 빈틈 출처까지 1장으로 가져갑니다.
+        </p>
       </div>
       <PrescriptionCard items={items} week={WEEK} initialKey={item.key} />
       <section className="block">

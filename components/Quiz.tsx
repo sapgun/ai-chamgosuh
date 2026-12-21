@@ -158,6 +158,10 @@ export default function Quiz({ questions, week }: { questions: QuizQuestion[]; w
     <div>
       <div className="hero hero-sub" style={{ paddingBottom: 0 }}>
         <h1>AI는 어디서 베꼈을까?</h1>
+        <p className="takeaway" style={{ marginTop: 16 }}>
+          <span className="tk">얻는 것</span>
+          30초면 AI가 어디서 베끼는지 감이 잡힙니다. 결과 성적표는 카드로 공유할 수 있습니다.
+        </p>
       </div>
       <div className="quiz-progress">
         <div style={{ transform: `scaleX(${step / questions.length})` }} />

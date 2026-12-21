@@ -20,6 +20,8 @@ export default function Motion() {
       tl.from(".hero-meta-row", { autoAlpha: 0, y: 8, duration: 0.45 })
         .from(".hero h1", { autoAlpha: 0, y: 18, duration: 0.65 }, "-=0.25")
         .from(".hero-side", { autoAlpha: 0, y: 14, duration: 0.55 }, "-=0.4")
+        .from(".takeaway-index", { autoAlpha: 0, y: 12, duration: 0.5 }, "-=0.3")
+        .from(".ti-item", { autoAlpha: 0, y: 10, duration: 0.45, stagger: 0.07 }, "-=0.35")
         .from(".stat", { autoAlpha: 0, y: 12, duration: 0.5, stagger: 0.08 }, "-=0.3");
 
       // 숫자 카운트업: data-count가 있는 값만, 자리수는 콤마 유지

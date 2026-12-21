@@ -144,6 +144,11 @@ export default function Reversal({ data, week }: { data: ReversalCategory[]; wee
     <section className="reversal" id="reversal" aria-label="순위 역전 시뮬레이션">
       <span className="sec-index">01 · 순위 역전</span>
       <h2 className="reversal-hook">{hook}</h2>
+      <p className="takeaway">
+        <span className="tk">얻는 것</span>
+        우리 업종 1위가 어느 출처 하나에 기대고 있는지, 그 출처가 막히면 누가 떨어지는지
+        확인합니다.
+      </p>
       <p className="sub">
         AI 추천 순위의 배후에는 인용 출처가 있습니다. 출처 하나를 끄면 어떤 브랜드가 흔들리는지
         직접 눌러보세요.

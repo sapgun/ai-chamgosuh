@@ -59,20 +59,52 @@ export default function Home() {
             </div>
           </div>
         </div>
+        <nav className="takeaway-index" aria-label="여기서 얻어가는 것">
+          <div className="ti-head">
+            <span className="ti-head-main">여기서 얻어가는 것</span>
+            <span className="ti-head-sub">사장님·마케터가 가져갈 3가지</span>
+          </div>
+          <div className="ti-items">
+            <a className="ti-item" href="#categories">
+              <span className="ti-no num">01</span>
+              <span className="ti-body">
+                <b>내 업종을 떠받치는 출처</b>
+                <span>AI 추천 뒤에서 실제로 인용되는 사이트가 어딘지 업종별로 확인합니다.</span>
+              </span>
+              <span className="ti-arrow" aria-hidden="true">→</span>
+            </a>
+            <a className="ti-item" href="#reversal">
+              <span className="ti-no num">02</span>
+              <span className="ti-body">
+                <b>출처가 사라지면 흔들리는 브랜드</b>
+                <span>네이버 블로그 하나를 끄면 누가 떨어지는지 직접 눌러봅니다.</span>
+              </span>
+              <span className="ti-arrow" aria-hidden="true">→</span>
+            </a>
+            <a className="ti-item" href="#prescription">
+              <span className="ti-no num">03</span>
+              <span className="ti-body">
+                <b>AI별 공략 처방전 1장</b>
+                <span>ChatGPT·네이버 AI·Gemini마다 어디에 올려야 닿는지 뽑아드립니다.</span>
+              </span>
+              <span className="ti-arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </nav>
         <div className="stat-strip">
           <div className="stat">
             <div className="k">이번 주 AI 답변</div>
             <div className="v num">
               <span data-count={totalAnswers}>{fmt(totalAnswers)}</span>건
             </div>
-            <div className="d">6개 AI에 같은 질문을 던진 측정</div>
+            <div className="d">추측이 아니라 실제 답변을 센 값입니다</div>
           </div>
           <div className="stat">
             <div className="k">가장 많이 베낀 출처</div>
             <div className="v num">
               <span data-count={domains[0]?.responses ?? 0}>{fmt(domains[0]?.responses ?? 0)}</span>회
             </div>
-            <div className="d">{domains[0]?.domain} 인용, 전체 1위</div>
+            <div className="d">{domains[0]?.domain}, AI 추천의 최대 공급처입니다</div>
           </div>
           <div className="stat">
             <div className="k">포털 인용 비율</div>
@@ -81,15 +113,19 @@ export default function Home() {
               <span className="vs">VS</span>
               {chatgpt ? pct(chatgpt.shares.find((s) => s.type === "portal")?.share ?? 0) : "-"}
             </div>
-            <div className="d">네이버 AI 브리핑 vs ChatGPT, 같은 질문인데 베끼는 곳이 다릅니다</div>
+            <div className="d">네이버 AI는 포털을 베끼고, ChatGPT는 거의 안 봅니다</div>
           </div>
         </div>
       </div>
 
       <Reversal data={reversalData()} week={WEEK} />
 
-      <section className="block">
+      <section className="block" id="prescription">
         <h2><span className="sec-index">02 · 처방전</span>우리 업종 처방전</h2>
+        <p className="takeaway">
+          <span className="tk">얻는 것</span>
+          업종을 고르면 AI별로 어디에 올려야 추천에 닿는지, 빈틈 출처까지 1장으로 가져갑니다.
+        </p>
         <p className="sub">
           AI 추천을 따내려면 어디에 올려야 할까요. 업종을 고르면 AI별 공략 1순위 출처와 빈틈
           출처를 1장 카드로 뽑아드립니다.
@@ -97,8 +133,14 @@ export default function Home() {
         <PrescriptionCard items={prescriptions()} week={WEEK} initialKey="services-home-remodeling" />
       </section>
 
-      <section className="block">
+      <section className="block" id="diet">
         <h2><span className="sec-index">03 · 편식</span>AI별 편식 성적표</h2>
+        <p className="takeaway">
+          <span className="tk">얻는 것</span>
+          네이버 AI는 포털을 베끼고({naver ? pct(naver.topShare) : "-"}), ChatGPT는 거의 안
+          봅니다({chatgpt ? pct(chatgpt.shares.find((s) => s.type === "portal")?.share ?? 0) : "-"}).
+          AI마다 공략처가 다릅니다.
+        </p>
         <p className="sub">
           같은 질문을 받아도 AI마다 베끼는 곳이 다릅니다. 답변 중 각 출처 타입을 인용한 비율입니다.
         </p>
@@ -140,8 +182,13 @@ export default function Home() {
         </p>
       </section>
 
-      <section className="block">
+      <section className="block" id="region">
         <h2><span className="sec-index">04 · 지역</span>해운대에서 AI에게 물어보면</h2>
+        <p className="takeaway">
+          <span className="tk">얻는 것</span>
+          해운대 같은 지역 질문은 전국 순위와 다르게 움직입니다. 동네 가게 추천은 이 답변에서
+          갈립니다.
+        </p>
         <p className="sub">
           지역 질문은 전국 순위와 다르게 움직입니다. 해운대·부산 질문에 6개 AI가 실제로 뭐라고
           답했는지, 어디를 인용했는지 봅니다.
@@ -183,8 +230,12 @@ export default function Home() {
         </p>
       </section>
 
-      <section className="block">
+      <section className="block" id="diff">
         <h2><span className="sec-index">05 · 변동</span>지난주 대비 출처 변동</h2>
+        <p className="takeaway">
+          <span className="tk">얻는 것</span>
+          AI가 베끼는 곳이 주마다 어떻게 바뀌는지 추적합니다. 공략처는 고정돼 있지 않습니다.
+        </p>
         {diff ? (
           <>
             <p className="sub">
@@ -225,8 +276,12 @@ export default function Home() {
         </p>
       </section>
 
-      <section className="block">
+      <section className="block" id="domains">
         <h2><span className="sec-index">06 · 지배 출처</span>6개 AI의 뇌를 지배하는 출처</h2>
+        <p className="takeaway">
+          <span className="tk">얻는 것</span>
+          6개 AI가 공통으로 베끼는 출처 목록입니다. 추천 경쟁은 여기서 출발합니다.
+        </p>
         <p className="sub">이번 주 전체 답변에서 가장 많이 인용된 도메인입니다.</p>
         <div>
           <ol className="domain-list">
@@ -255,8 +310,12 @@ export default function Home() {
         </p>
       </section>
 
-      <section className="block">
+      <section className="block" id="categories">
         <h2><span className="sec-index">07 · 업종</span>업종별로 까보기</h2>
+        <p className="takeaway">
+          <span className="tk">얻는 것</span>
+          우리 업종만 골라 출처와 브랜드가 어떻게 연결됐는지 깊게 파봅니다.
+        </p>
         <p className="sub">
           업종을 고르면 어떤 출처가 어떤 브랜드를 떠받치는지, 그 출처가 사라지면 누가 흔들리는지
           볼 수 있습니다.
