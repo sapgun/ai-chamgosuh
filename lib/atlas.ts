@@ -268,7 +268,7 @@ export function industryInsight(cat: CategoryData): string {
         ? `${v.name}는 인용 출처 수의 ${pct(v.dependence)}를 ${v.topDomain} 하나에 기대고 있어, 상위 브랜드 기준 출처 이탈 리스크가 업종 전체에서 가장 큽니다.`
         : `표본이 AI 1곳당 ${intel.answersPerAi}건으로 업종 중 가장 커, 인용 구조를 가장 촘촘히 볼 수 있는 업종입니다.`;
     case "digital-crypto":
-      return `순위 상위 브랜드 중 ${consensus}개는 AI 6곳이 전부 언급합니다. 암호화폐는 브랜드 합의는 높지만, 그 근거 출처의 AI 간 공통 출처율은 ${pct(intel.agreement.avgOverlap)}뿐입니다.`;
+      return `순위 상위 ${cat.matrix.rows.length}개 브랜드 중 ${consensus}개는 AI 6곳이 전부 언급합니다. 암호화폐는 브랜드 합의는 높지만, 그 근거 출처의 AI 간 공통 출처율은 ${pct(intel.agreement.avgOverlap)}뿐입니다.`;
     case "places-healthcare":
       return v
         ? `출처 이탈 리스크가 가장 큰 ${v.name}의 1위 출처는 포털이 아니라 ${v.topDomain}, 병원 자체 사이트입니다. 병원 추천에서는 자기 사이트가 직접 근거가 되는 경우가 보입니다.`

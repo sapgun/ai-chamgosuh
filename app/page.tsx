@@ -101,7 +101,7 @@ export default async function Home({
         </div>
         <p className="scale-bar num">
           AI {atlas.aiCount}곳 · 답변 {fmt(atlas.totalAnswers)}건 전수 집계 · 업종{" "}
-          {atlas.categoryCount}개 · 추적 {tracking.count}주차({WEEK} 주) ·{" "}
+          {atlas.categoryCount}개 · 추적 {tracking.count}주차 ·{" "}
           <a href="#atlas">데이터 지형도</a> · <Link href="/paper">방법론 페이퍼</Link> ·{" "}
           <a
             href="https://github.com/sapgun/ai-chamgosuh"
@@ -607,7 +607,7 @@ export default async function Home({
         <p className="sub num">
           측정 주 {WEEK} · 답변 {fmt(atlas.totalAnswers)}건 중 출처 인용{" "}
           {fmt(atlas.citedAnswers)}건({pct(atlas.citedRate, 1)}) · 업종 패널{" "}
-          {atlas.categoryCount}개 · 색인 수록 도메인 {fmt(atlas.domainPool)}곳 · 브랜드{" "}
+          {atlas.categoryCount}개 · 집계 도메인 {fmt(atlas.domainPool)}곳 · 브랜드{" "}
           {fmt(atlas.brandPool)}개 · 최근 4주 출처-브랜드 연결 {fmt(atlas.linkTotal)}건 · 추적{" "}
           {tracking.count}주차. 집계 파일은 <a href="/atlas.json">JSON</a>과{" "}
           <a href="/atlas.csv">CSV</a>로 받을 수 있습니다.

@@ -59,10 +59,9 @@ export default async function IndustryPage({
             업종 심층 · <span className="red">{WEEK} 주</span>
           </span>
           <span className="hero-meta-item">
-            AI 6곳 · AI 1곳당 답변 {d.intel.answersPerAi}건
+            AI 1곳당 답변 {d.intel.answersPerAi}건
             {d.intel.answersPerAi <= 8 ? " (표본 작음)" : ""}
           </span>
-          <span className="hero-meta-item">GenRank.com</span>
         </div>
         <h1>
           {cat.label}, AI는 뭘 보고
