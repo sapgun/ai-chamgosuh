@@ -88,9 +88,9 @@ export function Waffle({ share, color }: { share: number; color: string }) {
    핀 크기 = AI 답변에 언급된 업체 수, 붉은 이중 링 = AI 6곳 합의. */
 
 const PIN_POS: { x: number; y: number; lx: number; ly: number; anchor: "start" | "end" | "middle" }[] = [
-  { x: 478, y: 118, lx: 478, ly: 84, anchor: "middle" }, // 해운대 카페
-  { x: 540, y: 176, lx: 566, ly: 138, anchor: "middle" }, // 해운대 인테리어
-  { x: 452, y: 196, lx: 398, ly: 186, anchor: "middle" }, // 해운대 치과
+  { x: 478, y: 122, lx: 470, ly: 80, anchor: "middle" }, // 해운대 카페
+  { x: 540, y: 182, lx: 572, ly: 132, anchor: "middle" }, // 해운대 인테리어
+  { x: 452, y: 200, lx: 384, ly: 188, anchor: "middle" }, // 해운대 치과
   { x: 522, y: 238, lx: 540, ly: 282, anchor: "middle" }, // 해운대 동물병원
   { x: 268, y: 158, lx: 268, ly: 118, anchor: "middle" }, // 부산 카페
 ];
@@ -120,7 +120,7 @@ export function RegionMap({ regions }: { regions: RegionalItem[] }) {
         {/* 부산 범위 도식 */}
         <ellipse cx="330" cy="168" rx="292" ry="138" className="map-boundary" />
         <text x="86" y="86" className="map-city-label">부산</text>
-        <text x="500" y="66" className="map-district-label">해운대</text>
+        <text x="556" y="50" className="map-district-label">해운대</text>
 
         {/* 핀 */}
         {regions.slice(0, 5).map((r, i) => {
