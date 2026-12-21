@@ -69,7 +69,7 @@ h1, h2, .serif { font-family: var(--font-serif); overflow-wrap: break-word; min-
 }
 .brand { font-family: var(--font-serif); font-weight: 900; font-size: 21px; text-decoration: none; letter-spacing: -0.02em; white-space: nowrap; }
 .brand::after { content: "."; color: var(--accent); }
-.topbar nav { display: flex; gap: 20px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em; }
+.topbar nav { display: flex; gap: 20px; font-family: var(--font-mono); font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em; }
 .topbar nav a { text-decoration: none; color: var(--ink-2); padding: 2px 0; border-bottom: 1px solid transparent; transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out); }
 @media (hover: hover) { .topbar nav a:hover { color: var(--ink); border-bottom-color: var(--accent); } }
 
@@ -81,7 +81,7 @@ main { max-width: 920px; margin: 0 auto; padding: 0 20px 88px; }
 .hero { padding: 34px 0 0; }
 .hero-meta-row {
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em;
+  font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em;
   color: var(--ink-2); text-transform: uppercase;
   padding-bottom: 10px; border-bottom: 1px solid var(--line-strong);
 }
@@ -136,7 +136,7 @@ main { max-width: 920px; margin: 0 auto; padding: 0 20px 88px; }
 .stat { padding: 16px 18px 18px 0; }
 .stat + .stat { border-left: 1px solid var(--line); padding-left: 18px; }
 .stat .k {
-  font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.09em;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
   color: var(--ink-3); text-transform: uppercase; margin-bottom: 7px; line-height: 1.5;
 }
 .stat .v { font-family: var(--font-serif); font-size: clamp(23px, 5vw, 34px); font-weight: 900; white-space: nowrap; letter-spacing: -0.02em; line-height: 1.1; }
@@ -151,7 +151,7 @@ section.block > h2, .reversal-hook {
 section.block > h2 { padding-top: 18px; border-top: 3px double var(--ink); }
 .sec-index {
   display: block; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
-  letter-spacing: 0.14em; color: var(--accent); margin-bottom: 9px;
+  letter-spacing: 0.04em; color: var(--accent); margin-bottom: 9px;
 }
 section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; font-size: 15px; line-height: 1.7; max-width: 640px; }
 .source-note { font-size: 12.5px; color: var(--ink-3); margin-top: 18px; line-height: 1.65; }
@@ -245,7 +245,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 .toggle-btn.off { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); }
 
 .shake-table { width: 100%; border-collapse: collapse; font-size: 15px; }
-.shake-table th { text-align: left; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--ink-3); padding: 9px 6px; border-bottom: 1px solid var(--line-strong); text-transform: uppercase; }
+.shake-table th { text-align: left; font-family: var(--font-mono); font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink-3); padding: 9px 6px; border-bottom: 1px solid var(--line-strong); text-transform: uppercase; }
 .shake-table td { padding: 12px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; font-variant-numeric: tabular-nums; }
 .shake-table tr:last-child td { border-bottom: none; }
 .delta-up { color: var(--good); font-weight: 800; }
@@ -256,7 +256,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 /* ---- 퀴즈 ---- */
 .quiz-progress { height: 3px; background: var(--paper-2); overflow: hidden; margin: 24px 0 30px; }
 .quiz-progress > div { height: 100%; width: 100%; background: var(--accent); transform-origin: left center; transition: transform 350ms var(--ease-emph); }
-.quiz-step { font-family: var(--font-mono); color: var(--ink-3); font-weight: 600; font-size: 12px; letter-spacing: 0.1em; margin: 0 0 12px; font-variant-numeric: tabular-nums; }
+.quiz-step { font-family: var(--font-mono); color: var(--ink-3); font-weight: 600; font-size: 12px; letter-spacing: 0.03em; margin: 0 0 12px; font-variant-numeric: tabular-nums; }
 .quiz-q { font-family: var(--font-serif); font-size: clamp(22px, 5.2vw, 29px); font-weight: 700; line-height: 1.45; margin: 0 0 26px; letter-spacing: -0.015em; }
 .quiz-opts { display: grid; gap: 0; border-top: 1px solid var(--line-strong); }
 .quiz-opt {
@@ -354,7 +354,7 @@ section.block > .sub, .reversal .sub { color: var(--ink-2); margin: 0 0 24px; fo
 .rx-list { list-style: none; margin: 0; padding: 0; }
 .rx-list li { display: grid; grid-template-columns: 1fr; gap: 3px; padding: 18px 0; border-bottom: 1px solid var(--line); }
 .rx-list li:last-child { border-bottom: none; }
-.rx-ai { font-family: var(--font-mono); color: var(--accent); font-weight: 600; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase; }
+.rx-ai { font-family: var(--font-mono); color: var(--accent); font-weight: 600; font-size: 11.5px; letter-spacing: 0.03em; text-transform: uppercase; }
 .rx-domain { font-family: var(--font-serif); font-weight: 900; font-size: clamp(22px, 5.4vw, 29px); overflow-wrap: anywhere; letter-spacing: -0.02em; line-height: 1.25; }
 .rx-note { color: var(--ink-2); font-size: 14px; font-variant-numeric: tabular-nums; }
 .rx-gap .rx-ai { color: var(--teal); }

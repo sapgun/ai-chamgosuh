@@ -37,9 +37,9 @@ export default async function PrescriptionPage({
     <>
       <div className="hero hero-sub">
         <h1>
-          {item.label}, AI 추천을 따내려면
+          {item.label}, 어디에 올려야
           <br />
-          어디에 올려야 하나
+          AI가 추천하나
         </h1>
         <p className="lede">
           업종마다 AI가 베끼는 출처가 다릅니다. 이번 주 실제 인용 데이터로 AI별 공략 1순위와

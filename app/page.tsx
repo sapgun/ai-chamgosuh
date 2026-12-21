@@ -33,10 +33,10 @@ export default function Home() {
       <div className="hero">
         <div className="hero-meta-row">
           <span>
-            주간 측정 · <span className="red">{WEEK} 주</span>
+            주간 측정 <span className="red">{WEEK} 주</span>
           </span>
           <span>AI 6곳 · 답변 {fmt(totalAnswers)}건</span>
-          <span>출처 GenRank.com</span>
+          <span>GenRank.com</span>
         </div>
         <div className="hero-grid">
           <h1>
