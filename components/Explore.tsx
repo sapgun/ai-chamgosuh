@@ -57,9 +57,8 @@ export default function Explore({ cats, initialKey, week }: { cats: CategoryData
 
   return (
     <>
-      <div className="hero" style={{ paddingTop: 36 }}>
-        <div className="kicker">출처 탐색 · {week} 주 측정</div>
-        <h1 style={{ fontSize: "clamp(28px,6vw,40px)" }}>누가 이 업종의 AI 추천을 떠받치나</h1>
+      <div className="hero hero-sub">
+        <h1>누가 이 업종의 AI 추천을 떠받치나</h1>
         <p className="lede">
           업종을 고르고 출처를 하나씩 꺼보세요. 그 출처가 사라지면 어떤 브랜드의 AI 추천이
           흔들리는지 바로 계산됩니다.
@@ -74,28 +73,28 @@ export default function Explore({ cats, initialKey, week }: { cats: CategoryData
         ))}
       </div>
 
-      <section className="block" style={{ marginTop: 8 }}>
+      <section className="block" style={{ marginTop: 16 }}>
         <h2>{cat.nameKo}, AI가 베끼는 출처</h2>
         <p className="sub">이번 주 답변에서 인용된 도메인 상위 {Math.min(12, cat.domains.length)}곳입니다.</p>
-        <div className="card">
+        <div>
           {cat.domains.length === 0 && <div className="empty">이번 주 인용 데이터가 없습니다.</div>}
           {cat.domains.slice(0, 12).map((d) => (
             <div key={d.domain} className={`bar-row ${off.has(d.domain) ? "off" : ""}`}>
               <span className="label">
                 {d.domain}
-                <span className="tag" style={{ background: d.color }}>{d.typeLabel}</span>
+                <span className="tag" style={{ boxShadow: `inset 3px 0 0 ${d.color}` }}>{d.typeLabel}</span>
               </span>
               <span style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                <span className="val num" style={{ fontWeight: 800 }}>
+                <span className="val num">
                   {fmt(d.responses)}회
-                  <small style={{ color: "var(--ink-2)", fontWeight: 500 }}> · AI {d.models}곳</small>
+                  <small> AI {d.models}곳</small>
                 </span>
                 <button className={`toggle-btn ${off.has(d.domain) ? "off" : ""}`} onClick={() => toggle(d.domain)}>
                   {off.has(d.domain) ? "꺼짐 · 켜기" : "끄면?"}
                 </button>
               </span>
               <div className="bar-track">
-                <div className="bar-fill" style={{ width: `${(d.responses / maxDomain) * 100}%`, background: d.color }} />
+                <div className="bar-fill" style={{ transform: `scaleX(${d.responses / maxDomain})`, background: d.color }} />
               </div>
             </div>
           ))}
@@ -113,7 +112,7 @@ export default function Explore({ cats, initialKey, week }: { cats: CategoryData
             ? `${[...off].join(", ")} 인용이 사라진다고 가정하고 다시 계산했습니다. 최근 4주 출처-브랜드 연결 기준입니다.`
             : "최근 4주, 출처가 이 브랜드를 언급한 답변과 함께 인용된 횟수 합계입니다. 위에서 출처를 꺼보세요."}
         </p>
-        <div className="card" style={{ overflowX: "auto" }}>
+        <div className="table-scroll">
           {shake.length === 0 ? (
             <div className="empty">연결 데이터가 없습니다.</div>
           ) : (
@@ -167,7 +166,7 @@ export default function Explore({ cats, initialKey, week }: { cats: CategoryData
         <section className="block">
           <h2>AI가 실제로 베낀 페이지</h2>
           <p className="sub">이번 주 {cat.label} 답변에 인용된 대표 페이지입니다.</p>
-          <div className="card">
+          <div>
             <ol className="domain-list">
               {topPages.map((p, i) => (
                 <li key={p.url + i}>

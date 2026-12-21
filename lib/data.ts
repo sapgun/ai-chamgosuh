@@ -29,16 +29,17 @@ export const TYPE_NAMES: Record<string, string> = {
   other: "기타",
 };
 
+// 종이 질감에 맞춘 절제된 편집 팔레트 (브랜드 원색 무지개 금지)
 export const TYPE_COLORS: Record<string, string> = {
-  portal: "#03c75a",
-  social: "#e1306c",
-  community: "#f59e0b",
-  directory: "#2563eb",
-  shopping: "#7c3aed",
-  media: "#0f766e",
-  reference: "#64748b",
-  public: "#0891b2",
-  other: "#a8a29e",
+  portal: "#2e7d4f",
+  social: "#b04a5e",
+  community: "#c08a2d",
+  directory: "#3d5a80",
+  shopping: "#6d5a8f",
+  media: "#0f5f57",
+  reference: "#6b7280",
+  public: "#3a7ca5",
+  other: "#a89f8d",
 };
 
 type ByModel = { model_id: string; responses: number; questions: number; answers: number };

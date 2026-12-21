@@ -77,15 +77,12 @@ export default function Quiz({ questions, week }: { questions: QuizQuestion[]; w
   if (done) {
     return (
       <div className="score-hero">
-        <div className="kicker" style={{ color: "var(--accent)", fontWeight: 700 }}>
-          30초 출처 퀴즈 결과
-        </div>
         <div className="score num">
           {score}
-          <span style={{ fontSize: 36, color: "var(--ink-2)" }}>/{questions.length}</span>
+          <span className="total">/{questions.length}</span>
         </div>
         <div className="grade">{gradeOf(score, questions.length)}</div>
-        <p style={{ color: "var(--ink-2)" }}>
+        <p className="score-note">
           AI 추천의 배후에는 참고서가 있습니다. 우리 업종은 누가 떠받치는지 확인해보세요.
         </p>
         <div className="share-row">
@@ -110,15 +107,14 @@ export default function Quiz({ questions, week }: { questions: QuizQuestion[]; w
 
   return (
     <div>
-      <div className="hero" style={{ paddingTop: 36, paddingBottom: 0 }}>
-        <div className="kicker">30초 출처 퀴즈 · {week} 주 데이터</div>
-        <h1 style={{ fontSize: "clamp(26px,6vw,38px)" }}>AI는 어디서 베꼈을까?</h1>
+      <div className="hero hero-sub" style={{ paddingBottom: 0 }}>
+        <h1>AI는 어디서 베꼈을까?</h1>
       </div>
       <div className="quiz-progress">
-        <div style={{ width: `${(step / questions.length) * 100}%` }} />
+        <div style={{ transform: `scaleX(${step / questions.length})` }} />
       </div>
-      <p style={{ color: "var(--ink-2)", fontWeight: 700, margin: "0 0 8px" }}>
-        {step + 1} / {questions.length}
+      <p className="quiz-step num">
+        {step + 1} / {questions.length} · {week} 주 데이터
       </p>
       <p className="quiz-q">{q.q}</p>
       <div className="quiz-opts">
@@ -131,7 +127,8 @@ export default function Quiz({ questions, week }: { questions: QuizQuestion[]; w
             onClick={() => pick(i)}
             disabled={picked !== null}
           >
-            {opt}
+            <span className="opt-key" aria-hidden="true">{"ABCD"[i]}</span>
+            <span>{opt}</span>
           </button>
         ))}
       </div>

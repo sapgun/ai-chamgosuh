@@ -29,7 +29,6 @@ export default function Home() {
   return (
     <>
       <div className="hero">
-        <div className="kicker">AI의 참고서 · {WEEK} 주 측정</div>
         <h1>
           AI는 어디서 <span className="hl">베껴서</span>
           <br />
@@ -39,6 +38,15 @@ export default function Home() {
           ChatGPT, Claude, Gemini, 네이버 AI까지 6개 AI가 브랜드를 추천할 때 실제로 인용하는
           출처를 역추적했습니다. 순위를 매기는 쪽이 아니라, 그 순위의 배후를 보는 서비스입니다.
         </p>
+        <div className="hero-cta">
+          <a className="btn" href="#reversal">
+            출처 꺼보고 흔들림 보기
+          </a>
+          <Link className="btn ghost" href="/quiz">
+            30초 출처 퀴즈
+          </Link>
+        </div>
+        <p className="hero-meta num">측정 주 {WEEK} · 출처: GenRank.com</p>
         <div className="stat-strip">
           <div className="stat">
             <div className="v num">{fmt(totalAnswers)}건</div>
@@ -75,7 +83,7 @@ export default function Home() {
         <p className="sub">
           같은 질문을 받아도 AI마다 베끼는 곳이 다릅니다. 답변 중 각 출처 타입을 인용한 비율입니다.
         </p>
-        <div className="card">
+        <div>
           {diet.map((d) => (
             <div className="diet-row" key={d.modelId}>
               <div className="diet-head">
@@ -163,7 +171,7 @@ export default function Home() {
             <p className="sub">
               {diff.prevWeek} 주에서 {diff.week} 주로, 인용이 가장 늘고 준 출처입니다.
             </p>
-            <div className="card">
+            <div>
               <ol className="domain-list">
                 {diff.risers.map((r) => (
                   <li key={r.domain}>
@@ -185,7 +193,7 @@ export default function Home() {
             </div>
           </>
         ) : (
-          <div className="card empty">
+          <div className="empty-note">
             첫 측정 주({WEEK}) 데이터입니다. 다음 주 측정이 쌓이면 출처 인용이 어떻게 움직였는지
             여기서 비교합니다.
           </div>
@@ -201,14 +209,14 @@ export default function Home() {
       <section className="block">
         <h2>6개 AI의 뇌를 지배하는 출처</h2>
         <p className="sub">이번 주 전체 답변에서 가장 많이 인용된 도메인입니다.</p>
-        <div className="card">
+        <div>
           <ol className="domain-list">
             {domains.map((d, i) => (
               <li key={d.domain}>
                 <span className={`rank num ${i < 3 ? "top" : ""}`}>{i + 1}</span>
                 <span className="name">
                   {d.domain}
-                  <span className="tag" style={{ background: d.color, marginLeft: 8 }}>
+                  <span className="tag" style={{ marginLeft: 8, boxShadow: `inset 3px 0 0 ${d.color}` }}>
                     {d.typeLabel}
                   </span>
                 </span>
@@ -245,7 +253,7 @@ export default function Home() {
             </Link>
           ))}
         </div>
-        <div className="share-row" style={{ justifyContent: "flex-start" }}>
+        <div className="share-row left">
           <Link className="btn ghost" href="/quiz">
             30초 출처 퀴즈 해보기
           </Link>

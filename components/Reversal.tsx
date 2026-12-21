@@ -21,9 +21,11 @@ export default function Reversal({ data, week }: { data: ReversalCategory[]; wee
   const source = cat.sources.find((s) => s.id === offId) ?? null;
 
   // 첫 진입 시 대표 출처를 한 번 자동으로 꺼서 역전 장면을 보여준다.
+  // 모션 축소 설정에서는 자동 재생하지 않는다.
   useEffect(() => {
     if (played.current) return;
     played.current = true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => setOffId(cat.sources[0]?.id ?? null), 1100);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -58,8 +60,7 @@ export default function Reversal({ data, week }: { data: ReversalCategory[]; wee
   };
 
   return (
-    <section className="block reversal" aria-label="순위 역전 시뮬레이션">
-      <div className="kicker">출처 공략집 · {week} 주 측정</div>
+    <section className="reversal" id="reversal" aria-label="순위 역전 시뮬레이션">
       <h2 className="reversal-hook">{hook}</h2>
       <p className="sub">
         AI 추천 순위의 배후에는 인용 출처가 있습니다. 출처 하나를 끄면 어떤 브랜드가 흔들리는지
@@ -88,7 +89,7 @@ export default function Reversal({ data, week }: { data: ReversalCategory[]; wee
         ))}
       </div>
 
-      <div className="card reversal-card">
+      <div className="reversal-panel">
         <div className="reversal-list" style={{ height: rows.length * ROW_H }}>
           {rows.map((r) => {
             const delta = r.beforePos - r.afterPos;
@@ -103,7 +104,10 @@ export default function Reversal({ data, week }: { data: ReversalCategory[]; wee
                   <span className="reversal-name">
                     {r.name}
                     {source && delta !== 0 && (
-                      <span className={delta > 0 ? "delta-up" : "delta-down"}>
+                      <span
+                        key={`${source.id}-${delta}`}
+                        className={`delta-badge ${delta > 0 ? "up" : "down"}`}
+                      >
                         {delta > 0 ? `▲${delta}` : `▼${-delta}`}
                       </span>
                     )}
@@ -111,12 +115,14 @@ export default function Reversal({ data, week }: { data: ReversalCategory[]; wee
                   <span className="reversal-bar">
                     <span
                       className="reversal-fill"
-                      style={{ width: `${(r.left / maxSupport) * 100}%` }}
+                      style={{ transform: `scaleX(${r.left / maxSupport})` }}
                     />
                     {source && r.cut > 0 && (
                       <span
                         className="reversal-cut"
-                        style={{ width: `${(r.cut / maxSupport) * 100}%` }}
+                        style={{
+                          transform: `translateX(${(r.left / maxSupport) * 100}%) scaleX(${r.cut / maxSupport})`,
+                        }}
                       />
                     )}
                   </span>

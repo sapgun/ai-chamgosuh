@@ -35,9 +35,8 @@ export default async function PrescriptionPage({
   const item = items.find((i) => i.key === cat) ?? items[0];
   return (
     <>
-      <div className="hero" style={{ paddingTop: 36 }}>
-        <div className="kicker">AI 출처 처방전 · {WEEK} 주 측정</div>
-        <h1 style={{ fontSize: "clamp(28px,6vw,40px)" }}>
+      <div className="hero hero-sub">
+        <h1>
           {item.label}, AI 추천을 따내려면
           <br />
           어디에 올려야 하나
